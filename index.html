@@ -614,7 +614,7 @@
                 <li>I'm <span class="text-[#4df2c3]">alqix</span>, building and hosting projects on <span class="text-[#57e5ca]">alqix.com</span>.</li>
                 <li>I enjoy listening to Guns N' Roses, cycling, and quiet night rain.</li>
                 <li>I like experimenting with UI layouts, Linux, and lightweight utilities.</li>
-                <li>I spend time tinkering on my machine, listening music, chatting on Telegram, or testing scripts.</li>
+                <li>I spend time tinkering on my machine, listening music, chatting on <a href="https://t.me/alqixir" target="_blank" rel="noreferrer noopener" class="indie-link">Telegram</a>, or testing scripts.</li>
                 <li>I like playing guitar and keeping calm loops on while coding.</li>
               </ul>
             </div>
@@ -1066,20 +1066,29 @@
     let githubRepos = [];
 
     const ACTIVE_ONLY_HOST = 'alqix.com';
-    const LEFT_HOSTS = ['alqix.com', 'github.com', 'kernel.org'];
+    const LIVE_STATUS_HOSTS = new Set(['alqix.com', 'alqix.atabook.org']);
+    const LEFT_HOSTS = ['alqix.com', 'alqix.atabook.org', 'kernel.org'];
     const RIGHT_HOSTS = ['example.com', 'relay.example.net', 'archive.example.org'];
 
     const HOST_URLS = {
       'alqix.com': 'https://alqix.com/',
-      'github.com': 'https://github.com/',
+      'alqix.atabook.org': 'https://alqix.atabook.org/',
       'kernel.org': 'https://www.kernel.org/',
       'example.com': 'https://example.com/',
       'relay.example.net': 'https://relay.example.net/',
       'archive.example.org': 'https://archive.example.org/'
     };
 
+    const HOST_LABELS = {
+      'alqix.atabook.org': 'Guestbook'
+    };
+
     function isHostInactive(host) {
-      return host !== ACTIVE_ONLY_HOST;
+      return !LIVE_STATUS_HOSTS.has(host);
+    }
+
+    function getHostDisplayName(host) {
+      return HOST_LABELS[host] || host;
     }
 
     const hostStates = Object.fromEntries(
@@ -1096,9 +1105,12 @@
       { label: 'About me', action: 'about', url: 'about' },
       { label: 'Blog', action: 'blog' },
       { label: 'Discord', action: 'link', url: 'https://discord.com/' },
+      { label: 'Telegram', action: 'link', url: 'https://t.me/senolurdunyine' },
       { label: 'Guestbook', action: 'guestbook', url: 'https://alqix.atabook.org/' },
       { label: 'Twitter', action: 'link', url: 'https://twitter.com/alqixir' },
       { label: 'Instagram', action: 'link', url: 'https://instagram.com/alqixir' },
+      { label: 'Reddit', action: 'link', url: 'https://www.reddit.com/user/alqix/' },
+      { label: 'Last.fm', action: 'link', url: 'https://www.last.fm/user/alqixir' },
       { label: 'GitHub', action: 'link', url: 'https://github.com/alqix' },
       { label: 'E-mail', action: 'link', url: 'mailto:me@alqix.com' }
     ];
@@ -1771,11 +1783,11 @@
       }
 
       return `
-        <div class="${inactive ? 'sys-host-inactive' : ''}" title="${esc(`${host}: ${st.detail}`)}">
+        <div class="${inactive ? 'sys-host-inactive' : ''}" title="${esc(`${getHostDisplayName(host)} (${host}): ${st.detail}`)}">
           <span class="text-[#c2cfcb] font-mono-tight">[</span>
           <span class="${codeToneClass}">${esc(code)}</span>
           <span class="text-[#c2cfcb] font-mono-tight">]</span>
-          <span class="font-vt text-[14.5px] ${inactive ? 'text-[#7c8c88]' : 'text-[#ced9d5]'}">${esc(host)}</span>
+          <span class="font-vt text-[14.5px] ${inactive ? 'text-[#7c8c88]' : 'text-[#ced9d5]'}">${esc(getHostDisplayName(host))}</span>
         </div>
       `;
     }
