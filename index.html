@@ -1,0 +1,2413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>alqix' space</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Exact retro indie-web tokens: deep night sky, charcoal panels, 1px mint/cyan borders */
+    :root {
+      --bg-night: #040708;
+      --bg-panel: rgba(6, 10, 12, 0.92);
+      --bg-panel-solid: #070c0e;
+      --border-frame: #2c413e;
+      --border-bright: #48b89f;
+      --mint: #4df2c3;
+      --cyan: #57e5ca;
+      --text-primary: #c4d6d1;
+      --text-dim: #738c86;
+      --moon-amber: #ffd86b;
+      --status-ok: #43e87c;
+      --pink-accent: #ff77b7;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 12px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-night);
+      color: var(--text-primary);
+      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      overflow-x: hidden;
+      position: relative;
+      image-rendering: pixelated;
+    }
+
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .font-pixel-title {
+      font-family: 'Press Start 2P', 'Silkscreen', monospace;
+    }
+
+    .font-silk {
+      font-family: 'Silkscreen', 'Press Start 2P', monospace;
+    }
+
+    .font-vt {
+      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+    }
+
+    .font-mono-tight {
+      font-family: 'JetBrains Mono', 'Pixelify Sans', monospace;
+    }
+
+    /* Chunky pixel header for ALQIX matching reference top title */
+    .alqix-top-banner {
+      position: relative;
+      display: inline-block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(28px, 5.2vw, 46px);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #1c6b5d;
+      text-shadow:
+        -1px -1px 0 #7af7dc,
+         1px -1px 0 #7af7dc,
+        -1px  1px 0 #7af7dc,
+         1px  1px 0 #7af7dc,
+         0px -1px 0 #7af7dc,
+         0px  1px 0 #7af7dc,
+        -1px  0px 0 #7af7dc,
+         1px  0px 0 #7af7dc,
+        -3px -3px 0 #0a1f1b,
+         3px -3px 0 #0a1f1b,
+        -3px  3px 0 #0a1f1b,
+         3px  3px 0 #0a1f1b,
+         0px  4px 0 #061411,
+         0px  0px 18px rgba(122, 247, 220, 0.35);
+      animation: crtTvFlicker 4.8s steps(1, end) infinite;
+    }
+
+    .alqix-top-banner::after {
+      content: "";
+      position: absolute;
+      inset: -4px -8px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(4, 7, 8, 0.16) 0px,
+        rgba(4, 7, 8, 0.16) 2px,
+        transparent 2px,
+        transparent 5px
+      );
+      animation: crtScanRoll 7s linear infinite;
+    }
+
+    @keyframes crtTvFlicker {
+      0%, 100% {
+        opacity: 0.99;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+           0px -1px 0 #7af7dc,
+           0px  1px 0 #7af7dc,
+          -1px  0px 0 #7af7dc,
+           1px  0px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411,
+           0px  0px 18px rgba(122, 247, 220, 0.35);
+      }
+      14% {
+        opacity: 0.94;
+      }
+      15% {
+        opacity: 0.82;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411,
+           0px  0px 14px rgba(122, 247, 220, 0.24);
+      }
+      16% {
+        opacity: 1;
+      }
+      47% {
+        opacity: 0.96;
+      }
+      48% {
+        opacity: 0.86;
+      }
+      49% {
+        opacity: 0.98;
+      }
+      81% {
+        opacity: 0.92;
+      }
+      82% {
+        opacity: 1;
+      }
+    }
+
+    .alqix-letter-i {
+      display: inline-block;
+      animation: brokenLedFlashI 2.1s steps(1, end) infinite;
+    }
+
+    @keyframes brokenLedFlashI {
+      0%, 100% {
+        opacity: 0.98;
+        text-shadow:
+          -1px -1px 0 #8af9e4,
+           1px -1px 0 #8af9e4,
+          -1px  1px 0 #8af9e4,
+           1px  1px 0 #8af9e4,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411,
+           0px  0px 14px rgba(138, 249, 228, 0.45);
+      }
+      18% {
+        opacity: 0.28;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      22% {
+        opacity: 0.96;
+      }
+      25% {
+        opacity: 0.22;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      29% {
+        opacity: 0.92;
+      }
+      58% {
+        opacity: 0.32;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      61% {
+        opacity: 0.96;
+      }
+      77% {
+        opacity: 0.26;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      80% {
+        opacity: 0.9;
+      }
+    }
+
+    @keyframes crtScanRoll {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 0 25px;
+      }
+    }
+
+    .alqix-letter-x {
+      display: inline-block;
+      transform: rotate(15deg);
+      transform-origin: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .alqix-top-banner,
+      .alqix-top-banner::after,
+      .alqix-letter-i {
+        animation: none;
+      }
+    }
+
+    /* Dense 1px retro frames */
+    .retro-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-frame);
+      box-shadow:
+        inset 0 0 0 1px rgba(77, 242, 195, 0.05),
+        0 4px 16px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+
+    .retro-box-active {
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-bright);
+      box-shadow:
+        inset 0 0 0 1px rgba(77, 242, 195, 0.12),
+        0 4px 16px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+
+    .retro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 7px;
+      border-bottom: 1px solid var(--border-frame);
+      background: linear-gradient(90deg, rgba(24, 52, 47, 0.52), rgba(7, 12, 14, 0.92));
+    }
+
+    .retro-bar-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--mint);
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .indie-link {
+      color: var(--cyan);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .indie-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    /* Vertical MEOW tag on left edge of PROJECTS box */
+    .meow-vertical-tag {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #a4bdb7;
+      background: #05080a;
+      border: 1px solid var(--border-frame);
+      padding: 6px 2px;
+      user-select: none;
+    }
+
+    /* Systems status terminal box + overlapping pink 宇宙 text */
+    .sys-status-box {
+      background: rgba(4, 7, 8, 0.94);
+      border: 1px solid #2d3c39;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+      position: relative;
+      overflow: visible;
+    }
+
+    /* CRT phosphor flicker + scanline effect for system status codes (OK / ERR / CHK / NA) */
+    .sys-code-crt {
+      position: relative;
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      animation: sysCodeCrtFlicker 2.9s steps(1, end) infinite;
+    }
+
+    .sys-code-crt::after {
+      content: "";
+      position: absolute;
+      inset: -1px -2px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(4, 7, 8, 0.28) 0px,
+        rgba(4, 7, 8, 0.28) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    .sys-code-ok {
+      color: #3df5a8;
+      text-shadow: 0 0 7px rgba(61, 245, 168, 0.65), 0 0 14px rgba(61, 245, 168, 0.28);
+    }
+
+    .sys-code-err {
+      color: #ff5c6c;
+      text-shadow: 0 0 7px rgba(255, 92, 108, 0.65), 0 0 14px rgba(255, 92, 108, 0.28);
+    }
+
+    .sys-code-warn,
+    .sys-code-na {
+      color: #ffd86b;
+      text-shadow: 0 0 7px rgba(255, 216, 107, 0.55), 0 0 14px rgba(255, 216, 107, 0.22);
+    }
+
+    /* Grayed-out / inactive placeholder state for non-alqix.com system status entries */
+    .sys-host-inactive {
+      opacity: 0.45;
+      filter: grayscale(100%);
+    }
+
+    .sys-code-inactive {
+      color: #6d7c78;
+      text-shadow: none;
+    }
+
+    @keyframes sysCodeCrtFlicker {
+      0%, 100% {
+        opacity: 1;
+        filter: brightness(1.04);
+      }
+      12% {
+        opacity: 0.84;
+        filter: brightness(0.92);
+      }
+      14% {
+        opacity: 1;
+        filter: brightness(1.08);
+      }
+      43% {
+        opacity: 0.72;
+        filter: brightness(0.86);
+      }
+      45% {
+        opacity: 0.98;
+        filter: brightness(1.02);
+      }
+      76% {
+        opacity: 0.88;
+        filter: brightness(0.95);
+      }
+      78% {
+        opacity: 1;
+        filter: brightness(1.06);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sys-code-crt {
+        animation: none;
+      }
+    }
+
+    .sys-hotel-kanji {
+      position: absolute;
+      top: -12px;
+      right: 14px;
+      font-family: 'Pixelify Sans', 'Silkscreen', sans-serif;
+      font-weight: 700;
+      font-size: 38px;
+      line-height: 0.92;
+      letter-spacing: 0.04em;
+      color: #d678bd;
+      text-shadow:
+        0 0 12px rgba(214, 120, 189, 0.45),
+        0 2px 6px rgba(0, 0, 0, 0.9);
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(8, 12, 14, 0.36) 3px,
+        rgba(8, 12, 14, 0.36) 4px
+      );
+      -webkit-background-clip: text;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Sidebar STARS rows */
+    .stars-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 0 3px;
+      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.18;
+      color: var(--cyan);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .stars-row:hover,
+    .stars-row.active {
+      background: rgba(87, 229, 202, 0.14);
+      color: #ffffff;
+    }
+
+    /* Big bouncing COMING SOON badge for cool sites */
+    .coming-soon-bounce {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Press Start 2P', 'Silkscreen', monospace;
+      font-size: 13px;
+      line-height: 1.25;
+      letter-spacing: 0.04em;
+      color: #ffd86b;
+      background: #091514;
+      border: 1px solid #48b89f;
+      padding: 7px 10px;
+      text-shadow: 0 0 10px rgba(255, 216, 107, 0.45);
+      box-shadow: inset 0 0 0 1px rgba(77, 242, 195, 0.14), 0 0 12px rgba(77, 242, 195, 0.16);
+      animation: pixelComingSoonBounce 1.05s steps(4, end) infinite;
+      user-select: none;
+    }
+
+    @keyframes pixelComingSoonBounce {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    /* Bouncing red COMING SOON badge for the bottom-right of the visitor counter box */
+    .visitor-coming-soon-badge {
+      position: absolute;
+      right: 5px;
+      bottom: 4px;
+      font-family: 'Press Start 2P', 'Silkscreen', monospace;
+      font-size: 8px;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: #ff4d5a;
+      background: rgba(18, 5, 8, 0.94);
+      border: 1px solid #a82834;
+      padding: 3px 5px;
+      text-shadow: 0 0 8px rgba(255, 77, 90, 0.55);
+      box-shadow: 0 0 8px rgba(255, 77, 90, 0.2);
+      animation: visitorRedBounce 0.95s steps(3, end) infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    @keyframes visitorRedBounce {
+      0%, 100% {
+        transform: rotate(30deg) translateY(0px);
+      }
+      50% {
+        transform: rotate(30deg) translateY(-4px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .coming-soon-bounce,
+      .visitor-coming-soon-badge {
+        animation: none;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050809;
+      border-left: 1px solid #1e2f2d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23443f;
+      border: 1px solid #48b89f;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport night sky + falling pixel rain canvas -->
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+
+  <!-- Centered page container matching screenshot width and tight two-column rhythm -->
+  <div class="relative z-10 mx-auto max-w-[820px] min-h-screen flex flex-col px-2 sm:px-3 pt-6 pb-8">
+    <!-- Top chunky pixel header: alqix -->
+    <header class="mt-3 mb-4 text-center select-none">
+      <h1 class="alqix-top-banner">alq<span class="alqix-letter-i">i</span><span class="alqix-letter-x">x</span></h1>
+    </header>
+
+    <!-- Two-column layout: left main column (~66%) + right sidebar (~34%) -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-start mt-7 flex-1">
+      <!-- LEFT MAIN COLUMN (8 cols) -->
+      <main id="main-col" class="md:col-span-8 mt-0 flex flex-col gap-2 min-w-0">
+        <!-- 1. WELCOME TO ALQIX.COM! -->
+        <section id="box-welcome" class="retro-box">
+          <div class="retro-bar">
+            <h2 class="retro-bar-title">
+              <svg class="w-8 h-8 text-[#ffd86b] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              WELCOME TO ALQIX.COM!
+            </h2>
+          </div>
+
+          <div class="p-2">
+            <!-- Intro paragraph + Some quick facts -->
+            <div class="min-w-0 text-[15px] leading-[1.18]">
+              <p class="mb-1.5">
+                This is my little website and blog. It's inspired by dimden.dev. It was created for personal notes, blogs and small web experiments.
+              </p>
+              <p class="mb-1.5">
+                I'm a developer who codes random tools, self-hosts Linux services, and learns guitar. You can find more about me on <a href="about" class="indie-link">about</a> page
+              </p>
+
+              <div class="text-[#d6e9e4] mb-0.5">Some quick facts:</div>
+              <ul class="list-disc pl-4 space-y-0 text-[#b6ccc6]">
+                <li>I'm <span class="text-[#4df2c3]">alqix</span>, building and hosting projects on <span class="text-[#57e5ca]">alqix.com</span>.</li>
+                <li>I enjoy listening to Guns N' Roses, cycling, and quiet night rain.</li>
+                <li>I like experimenting with UI layouts, Linux, and lightweight utilities.</li>
+                <li>I spend time tinkering on my machine, listening music, chatting on Telegram, or testing scripts.</li>
+                <li>I like playing guitar and keeping calm loops on while coding.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. BLOG ARCHIVE BOX -->
+        <section id="box-blog" class="retro-box">
+          <div class="retro-bar">
+            <h2 class="retro-bar-title">
+              <svg class="w-8 h-8 text-[#ffd86b] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              BLOG
+            </h2>
+            <a
+              href="https://alqix.com/rss.xml"
+              target="_blank"
+              rel="noreferrer noopener"
+              title="RSS"
+              class="w-3.5 h-3.5 bg-[#e07a1d] text-[#05080a] flex items-center justify-center hover:brightness-110 cursor-pointer"
+            >
+              <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <circle cx="6.18" cy="17.82" r="2.18" />
+                <path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z" />
+              </svg>
+            </a>
+          </div>
+
+          <div class="p-2">
+            <ul id="blog-entries" class="space-y-0 text-[15px] leading-[1.16]">
+              <!-- Populated via JS -->
+            </ul>
+          </div>
+        </section>
+
+        <!-- 4. WIDE NEKOWEB / INDIE-WEB BANNER STRIP -->
+        <div
+          class="retro-box overflow-hidden hover:brightness-105"
+        >
+          <div class="h-12 sm:h-14 px-3 flex items-center justify-between gap-2 bg-gradient-to-r from-[#0a1d19] via-[#0e2924] to-[#171226] text-[#c4d6d1] border-b border-[#2c413e]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-silk text-xs sm:text-sm font-bold bg-[#050a0c] text-[#4df2c3] px-2 py-0.5 border border-[#48b89f] shrink-0">
+                SimpleWeb
+              </span>
+              <span class="font-vt text-[13.5px] sm:text-[15px] leading-[1.08] text-[#d6ece6] truncate">
+                just <span class="text-[#4df2c3] font-bold">HTML/CSS/JS</span> only • no bloat • no trackers • blah blah blah~
+              </span>
+            </div>
+            <span class="hidden sm:inline-block font-silk text-[9px] bg-[#050a0c] text-[#ffd86b] px-1.5 py-0.5 border border-[#7a6328] shrink-0">
+              ZERO BLOAT
+            </span>
+          </div>
+        </div>
+
+        <!-- 5. PROJECTS BOX WITH VERTICAL 'MEOW' TAG -->
+        <section id="box-projects" class="retro-box">
+          <div class="retro-bar">
+            <h2 class="retro-bar-title">
+              <svg class="w-8 h-8 text-[#ffd86b] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              PROJECTS
+            </h2>
+          </div>
+
+          <div class="p-2 flex gap-2 items-stretch">
+            <div class="shrink-0 pt-0.5">
+              <div class="meow-vertical-tag">☾ MEOW</div>
+            </div>
+
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div id="projects-main" class="space-y-1.5">
+                <!-- Populated dynamically from GitHub profile (alqix) -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. SYSTEMS STATUS: OK + 宇宙 ACCENT -->
+        <section id="box-sys-status" class="sys-status-box font-mono-tight">
+          <div class="sys-hotel-kanji" aria-hidden="true">宇宙</div>
+
+          <div class="px-3 pt-2.5 pb-1 text-[14px] leading-tight text-[#d2deda]">
+            Systems status: <span id="sys-summary-badge" class="sys-ok-glow">CHK</span>
+          </div>
+
+          <div class="px-3 pb-3 pt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-0.5 text-[14px] leading-[1.3] text-[#c2cfcb]">
+            <div id="sys-col-left" class="space-y-0.5"></div>
+            <div id="sys-col-right" class="space-y-0.5"></div>
+          </div>
+        </section>
+
+        <!-- Bottom-right pixel robot mascot graphic -->
+        <div class="flex justify-end pr-1 pt-0.5">
+          <svg viewBox="0 0 84 54" class="w-20 h-auto" shape-rendering="crispEdges" aria-label="Pixel robot mascot">
+            <rect x="16" y="47" width="54" height="4" fill="#101a1c" />
+            <rect x="11" y="42" width="6" height="5" fill="#5e3a5e" />
+            <rect x="68" y="43" width="7" height="4" fill="#3a4c5e" />
+            <rect x="36" y="33" width="4" height="14" fill="#5c2d3d" />
+            <rect x="46" y="33" width="4" height="14" fill="#5c2d3d" />
+            <rect x="33" y="19" width="20" height="15" fill="#7d3a52" />
+            <rect x="37" y="22" width="12" height="8" fill="#23121a" />
+            <rect x="39" y="24" width="2" height="2" fill="#4df2c3" />
+            <rect x="44" y="24" width="2" height="2" fill="#ffd86b" />
+            <rect x="31" y="7" width="24" height="11" fill="#9c4666" />
+            <rect x="34" y="9" width="18" height="7" fill="#180b11" />
+            <rect x="37" y="12" width="3" height="2" fill="#ff77b7" />
+            <rect x="46" y="12" width="3" height="2" fill="#ff77b7" />
+            <rect x="42" y="3" width="2" height="4" fill="#4df2c3" />
+          </svg>
+        </div>
+      </main>
+
+      <!-- RIGHT SIDEBAR COLUMN (4 cols) -->
+      <aside aria-label="Sidebar Widgets" class="md:col-span-4 mt-0 w-full flex flex-col gap-2 min-w-0">
+        <!-- 1. STARS NAVIGATION -->
+        <nav aria-label="BOOKMARKS Menu" class="retro-box">
+          <div class="retro-bar">
+            <h2 class="retro-bar-title">
+              <svg class="w-8 h-8 shrink-0" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="7" y="1" width="2" height="3" fill="#ffd86b" />
+                <rect x="6" y="4" width="4" height="2" fill="#ff9e44" />
+                <rect x="2" y="6" width="12" height="2" fill="#ffd86b" />
+                <rect x="4" y="8" width="8" height="2" fill="#4df2c3" />
+                <rect x="3" y="10" width="3" height="3" fill="#ff77b7" />
+                <rect x="10" y="10" width="3" height="3" fill="#57e5ca" />
+              </svg>
+              BOOKMARKS
+            </h2>
+          </div>
+          <div id="stars-list" class="p-1.5 space-y-0"></div>
+        </nav>
+
+        <!-- 2. I'm ONLINE! (Live Discord Presence via Lanyard) -->
+        <div class="retro-box p-1.5 text-center">
+          <div
+            id="discord-status-box"
+            class="flex items-center justify-center gap-1.5 py-0.5 bg-[#091c14] border border-[#2d7857]"
+          >
+            <span
+              id="discord-status-dot"
+              class="w-2 h-2 bg-[#43e87c] inline-block shadow-[0_0_6px_#43e87c]"
+            ></span>
+            <span id="discord-status-text" class="font-silk text-[11px] text-[#43e87c]">
+              CHECKING...
+            </span>
+          </div>
+        </div>
+
+        <!-- 3. LAST SONG / CURRENT SONG -->
+        <div class="retro-box">
+          <div class="px-2 py-1 border-b border-[#1d2d2b] flex items-center justify-between text-[13.5px]">
+            <span class="text-[#b6ccc6] inline-flex items-center gap-1">
+              <span class="text-[#4df2c3] leading-none" aria-hidden="true">♪</span>
+              Last song:
+            </span>
+          </div>
+
+          <div class="p-1.5 flex items-center gap-2">
+            <div
+              id="song-thumb"
+              class="w-9 h-9 shrink-0 border border-[#2c413e] bg-[#141c1f] flex items-center justify-center font-silk text-xs text-[#c4d6d1]"
+            >
+              ♪
+            </div>
+            <div class="min-w-0 flex-1 leading-[1.12]">
+              <div id="song-name" class="text-[14px] font-bold text-[#e2f2ee] truncate">
+                No track loaded
+              </div>
+              <div id="song-sub" class="text-[12.5px] text-[#738c86] truncate">
+                Awaiting live track data
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. COOL SITES + BIG BOUNCING COMING SOON -->
+        <div class="retro-box p-2">
+          <div class="flex items-center justify-between gap-2 py-1">
+            <div class="flex-1 flex items-center justify-center py-1">
+              <span class="coming-soon-bounce">COMING SOON</span>
+            </div>
+            <div class="shrink-0 text-[12px] text-[#738c86] leading-none text-right">
+              &lt;-- cool<br />sites
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. CURRENT STATUS -->
+        <div class="retro-box p-2 relative">
+          <a
+            href="https://twitter.com/alqixir"
+            target="_blank"
+            rel="noreferrer noopener"
+            aria-label="Open @alqixir on Twitter"
+            title="@alqixir on Twitter"
+            class="absolute top-1.5 right-2 text-[#1d9bf0] hover:text-[#57e5ca] transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53A4.48 4.48 0 0 0 12 7.5v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" />
+            </svg>
+          </a>
+
+          <div class="flex items-center justify-between text-[13.5px] mb-1 pr-4">
+            <span class="text-[#b6ccc6] inline-flex items-center gap-1">
+              Current status:
+            </span>
+          </div>
+
+          <div class="flex items-start gap-2">
+            <a
+              href="https://twitter.com/alqixir"
+              target="_blank"
+              rel="noreferrer noopener"
+              aria-label="Open @alqixir on Twitter"
+              class="shrink-0 block"
+            >
+              <img
+                id="st-avatar"
+                src="https://unavatar.io/twitter/alqixir"
+                alt="@alqixir profile picture"
+                onerror="this.onerror=null;this.src='https://placehold.co/64x64/0b1b1f/4df2c3?text=alqixir';"
+                class="w-8 h-8 border border-[#48b89f] bg-[#0b1b1f] object-cover hover:brightness-110"
+              />
+            </a>
+            <div class="min-w-0 flex-1 text-[14px] leading-[1.3]">
+              <div class="flex items-baseline gap-1.5">
+                <a
+                  href="https://twitter.com/alqixir"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  class="inline-flex items-center gap-1 text-[#4df2c3] font-bold hover:underline"
+                >
+                  <span><span class="font-mono-tight text-[15px] text-[#57e5ca] mr-0.5">@</span>alqixir</span>
+                  <svg
+                    class="w-4 h-4 text-[#1d9bf0] shrink-0 translate-y-[1.5px]"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    shape-rendering="geometricPrecision"
+                    aria-label="Verified account"
+                  >
+                    <path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.21 6.77z" />
+                  </svg>
+                </a>
+                <span id="st-age" class="text-[12.5px] text-[#738c86]">• ...</span>
+              </div>
+              <a
+                id="st-text"
+                href="https://twitter.com/alqixir"
+                target="_blank"
+                rel="noreferrer noopener"
+                class="block text-[#c4d6d1] hover:text-white hover:underline mt-0.5 break-words"
+              >
+                fetching latest @alqixir post...
+              </a>
+              <div id="st-mood" class="text-[13px] text-[#ffd86b] mt-0.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. MOON TELEMETRY + ALQIX HOTEL CARD + HREF SNIPPET -->
+        <div class="retro-box p-2 space-y-2">
+          <div class="border-b border-[#1c2c2a] pb-1.5 text-[13.5px] leading-[1.16]">
+            <div class="flex items-center justify-between text-[#738c86] mb-1">
+              <span>+</span>
+              <canvas
+                id="moon-phase-canvas"
+                width="112"
+                height="112"
+                aria-label="Realistic lunar phase rendering"
+                class="w-14 h-14 rounded-full bg-transparent"
+              ></canvas>
+              <span>?</span>
+            </div>
+            <div><span class="text-[#8cb5ab]">Phase:</span> <span id="moon-phase-label" class="text-[#ffd86b]">Waning Gibbous</span></div>
+            <div><span class="text-[#8cb5ab]">Azimuth:</span> <span id="moon-azimuth-label" class="text-[#c4d6d1]">118° 11'</span></div>
+            <div><span class="text-[#8cb5ab]">Altitude:</span> <span id="moon-altitude-label" class="text-[#c4d6d1]">49° 35'</span></div>
+            <div><span class="text-[#8cb5ab]">Time:</span> <span id="clock-readout" class="text-[#4df2c3]">03:37:00</span></div>
+          </div>
+
+          <div class="border border-[#2c413e] bg-[#0a1317] p-1.5 text-center leading-tight">
+            <div class="font-silk text-[11px] text-[#4df2c3]">ALQIX</div>
+            <div class="font-silk text-[9px] text-[#ff77b7]">宇宙</div>
+          </div>
+
+          <div class="border border-[#2c413e] bg-[#05080a] px-1.5 py-1 text-center text-[13.5px] text-[#57e5ca]">
+            &lt;-- explore alqix.com --&gt;
+          </div>
+        </div>
+
+        <!-- 7. VISITOR COUNTERS -->
+        <div class="retro-box p-1.5 font-mono-tight text-[10.5px] leading-[1.25] space-y-0.5 select-none">
+          <div class="opacity-45 grayscale space-y-0.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[#8cb5ab]">Visits:</span>
+              <span class="font-silk text-[10px] text-[#738c86]">------</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[#8cb5ab]">Uniq. Visitors:</span>
+              <span class="font-silk text-[10px] text-[#738c86]">------</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-[#8cb5ab]">On-site:</span>
+              <span id="onsite-readout" class="font-silk text-[10px] text-[#738c86]">------</span>
+            </div>
+          </div>
+          <span class="visitor-coming-soon-badge" aria-label="Coming soon">COMING SOON</span>
+        </div>
+
+        <!-- 8. CURSOR & RAIN TOGGLE CHECKBOXES -->
+        <div class="retro-box p-1.5 text-[14px] leading-[1.2] space-y-0.5 text-[#b6ccc6]">
+          <label class="flex items-center gap-1.5 cursor-pointer select-none">
+            <input id="opt-disable-rain" type="checkbox" class="accent-[#4df2c3] cursor-pointer" onchange="applyWidgetOptions()" />
+            <span>Disable snow</span>
+          </label>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto pt-4 text-center text-[13px] leading-tight text-[#6d8781]">
+      <div>(c) 2026 alqix. All Rights Reserved.</div>
+      <div>
+        <a href="mailto:me@alqix.com" class="indie-link">
+          me<span class="font-mono-tight text-[13.5px] text-[#7ae7cf]">@</span>alqix.com
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal for reading blog entries -->
+  <div
+    id="entry-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="retro-box-active w-full max-w-lg max-h-[82vh] flex flex-col">
+      <div class="retro-bar">
+        <span id="modal-heading" class="retro-bar-title">ENTRY</span>
+        <button
+          type="button"
+          onclick="closeEntryModal()"
+          class="font-silk text-[9px] px-1.5 py-0.5 border border-[#48b89f] text-[#4df2c3] hover:bg-[#4df2c3]/15 cursor-pointer"
+        >
+          [CLOSE]
+        </button>
+      </div>
+      <div id="modal-content" class="p-3 overflow-y-auto text-[15px] leading-[1.24] space-y-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Pixel Snow Canvas ---
+    const rainCanvas = document.getElementById('rain-canvas');
+    const rainCtx = rainCanvas ? rainCanvas.getContext('2d') : null;
+    let drops = [];
+    let isRainActive = true;
+
+    function initRain() {
+      if (!rainCanvas) return;
+      rainCanvas.width = window.innerWidth;
+      rainCanvas.height = window.innerHeight;
+      const count = Math.max(30, Math.floor(window.innerWidth / 16));
+      drops = Array.from({ length: count }, (_, i) => ({
+        x: i * 16 + ((i * 13) % 14),
+        y: (i * 53) % Math.max(200, window.innerHeight),
+        size: 2 + (i % 3),
+        speed: 0.55 + ((i * 0.23) % 1.15),
+        swayPhase: (i * 0.7) % (Math.PI * 2),
+        swaySpeed: 0.012 + ((i % 7) * 0.0025),
+        swayAmp: 0.35 + ((i % 5) * 0.14),
+        alpha: 0.25 + ((i * 9) % 10) * 0.065
+      }));
+    }
+
+    function renderRain() {
+      if (rainCtx && rainCanvas) {
+        rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+
+        // Subtle pixel stars/ticks in night sky
+        rainCtx.fillStyle = 'rgba(77, 242, 195, 0.04)';
+        for (let x = 0; x < rainCanvas.width; x += 44) {
+          for (let y = 0; y < rainCanvas.height; y += 44) {
+            rainCtx.fillRect(x, y, 2, 2);
+          }
+        }
+
+        if (isRainActive) {
+          for (const d of drops) {
+            d.swayPhase += d.swaySpeed;
+            const drawX = Math.round(d.x + Math.sin(d.swayPhase) * d.swayAmp * 18);
+            const drawY = Math.round(d.y);
+            const px = d.size;
+
+            rainCtx.fillStyle = `rgba(214, 245, 242, ${Math.min(0.95, d.alpha)})`;
+            rainCtx.fillRect(drawX, drawY, px, px);
+
+            // Pixel cross-arms on larger flakes for a crisp winter look
+            if (px >= 4) {
+              rainCtx.fillStyle = `rgba(143, 232, 214, ${Math.min(0.75, d.alpha * 0.75)})`;
+              rainCtx.fillRect(drawX - 2, drawY + 1, 2, 2);
+              rainCtx.fillRect(drawX + px, drawY + 1, 2, 2);
+              rainCtx.fillRect(drawX + 1, drawY - 2, 2, 2);
+              rainCtx.fillRect(drawX + 1, drawY + px, 2, 2);
+            }
+
+            d.y += d.speed;
+            if (d.y > rainCanvas.height + 10) {
+              d.y = -10;
+              d.x = ((d.x + 37) % Math.max(100, rainCanvas.width));
+            }
+          }
+        }
+      }
+      requestAnimationFrame(renderRain);
+    }
+
+    // --- Page Data ---
+    const BLOG_CONFIG = {
+      dir: 'blog',
+      manifestFile: 'blog/index.json',
+      githubOwner: '',
+      githubRepo: '',
+      githubBranch: 'main'
+    };
+
+    let dynamicPosts = [];
+
+    const GITHUB_PROFILE_CONFIG = {
+      username: 'alqix',
+      maxRepos: 6,
+      includeForks: false,
+      sortByPopularity: true
+    };
+
+    let githubRepos = [];
+
+    const ACTIVE_ONLY_HOST = 'alqix.com';
+    const LEFT_HOSTS = ['alqix.com', 'github.com', 'kernel.org'];
+    const RIGHT_HOSTS = ['example.com', 'relay.example.net', 'archive.example.org'];
+
+    const HOST_URLS = {
+      'alqix.com': 'https://alqix.com/',
+      'github.com': 'https://github.com/',
+      'kernel.org': 'https://www.kernel.org/',
+      'example.com': 'https://example.com/',
+      'relay.example.net': 'https://relay.example.net/',
+      'archive.example.org': 'https://archive.example.org/'
+    };
+
+    function isHostInactive(host) {
+      return host !== ACTIVE_ONLY_HOST;
+    }
+
+    const hostStates = Object.fromEntries(
+      [...LEFT_HOSTS, ...RIGHT_HOSTS].map(h => [
+        h,
+        isHostInactive(h)
+          ? { status: 'OFF', detail: 'Inactive placeholder service' }
+          : { status: 'CHK', detail: 'Checking...' }
+      ])
+    );
+
+    const STARS_ITEMS = [
+      { label: 'Home', action: 'home' },
+      { label: 'About me', action: 'about', url: 'about' },
+      { label: 'Blog', action: 'blog' },
+      { label: 'Discord', action: 'link', url: 'https://discord.com/' },
+      { label: 'Guestbook', action: 'guestbook', url: 'https://alqix.atabook.org/' },
+      { label: 'Twitter', action: 'link', url: 'https://twitter.com/alqixir' },
+      { label: 'Instagram', action: 'link', url: 'https://instagram.com/alqixir' },
+      { label: 'GitHub', action: 'link', url: 'https://github.com/alqix' },
+      { label: 'E-mail', action: 'link', url: 'mailto:me@alqix.com' }
+    ];
+
+    const DISCORD_USER_ID = '1501351203571892486';
+    const LASTFM_CONFIG = {
+      username: 'alqixir',
+      apiKey: 'c57a599c9fa527dabcf2cf610d29939b'
+    };
+    const LATEST_MUSIC_STORAGE_KEY = 'alqix_latest_lastfm_music_v1';
+    const TWEET_CACHE_STORAGE_PREFIX = 'alqix_own_tweets_cache_v1_';
+    const TWEET_CACHE_TTL_MS = 30 * 60 * 1000;
+    const IP_GEO_CACHE_STORAGE_KEY = 'alqix_ip_geo_coords_v1';
+    const IP_GEO_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+    const DEFAULT_OBSERVER_COORDS = { lat: 38.6431, lon: 34.8331 };
+    let observerCoords = { ...DEFAULT_OBSERVER_COORDS };
+    let ipGeoLookupStarted = false;
+
+    const DISCORD_STATUS_STYLES = {
+      online: {
+        label: "I'm ONLINE!",
+        dot: '#43e87c',
+        text: '#43e87c',
+        border: '#2d7857',
+        bg: '#091c14'
+      },
+      idle: {
+        label: "I'm IDLE",
+        dot: '#ffd86b',
+        text: '#ffd86b',
+        border: '#7a6328',
+        bg: '#1c1709'
+      },
+      dnd: {
+        label: 'DO NOT DISTURB',
+        dot: '#ff5c5c',
+        text: '#ff5c5c',
+        border: '#7a2b2b',
+        bg: '#1c0909'
+      },
+      offline: {
+        label: "I'm OFFLINE",
+        dot: '#738c86',
+        text: '#738c86',
+        border: '#2c413e',
+        bg: '#070c0e'
+      }
+    };
+
+    function readSavedLatestMusic() {
+      try {
+        const raw = window.localStorage.getItem(LATEST_MUSIC_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.title !== 'string' || !parsed.title.trim()) {
+          return null;
+        }
+        return {
+          title: parsed.title.trim(),
+          artist: typeof parsed.artist === 'string' ? parsed.artist.trim() : '',
+          albumArtUrl: typeof parsed.albumArtUrl === 'string' ? parsed.albumArtUrl.trim() : '',
+          playedAtMs: typeof parsed.playedAtMs === 'number' ? parsed.playedAtMs : null
+        };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveLatestMusic(track) {
+      if (!track || !track.title) return;
+      try {
+        window.localStorage.setItem(
+          LATEST_MUSIC_STORAGE_KEY,
+          JSON.stringify({
+            title: track.title,
+            artist: track.artist || '',
+            albumArtUrl: track.albumArtUrl || '',
+            playedAtMs: typeof track.playedAtMs === 'number' ? track.playedAtMs : null
+          })
+        );
+      } catch (_) {
+        // Ignore storage quota or private mode errors
+      }
+    }
+
+    function formatRelativePlayedAgo(playedAtMs) {
+      if (!playedAtMs || !Number.isFinite(playedAtMs)) return '';
+      const diffSec = Math.max(1, Math.floor((Date.now() - playedAtMs) / 1000));
+      if (diffSec < 60) return `${diffSec}s ago`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      return `${diffDay}d ago`;
+    }
+
+    function pickLastFmCover(images) {
+      if (!Array.isArray(images)) return '';
+      const preferredOrder = ['large', 'extralarge', 'medium', 'small'];
+      for (const size of preferredOrder) {
+        const match = images.find(img => img && img.size === size && typeof img['#text'] === 'string' && img['#text'].trim());
+        if (match) {
+          const url = match['#text'].trim();
+          if (!url.includes('2a96cbd8b46e442fc41c2b86b821562f')) {
+            return url;
+          }
+        }
+      }
+      return '';
+    }
+
+    function renderSongThumbnail(albumArtUrl, titleText) {
+      const thumbEl = document.getElementById('song-thumb');
+      if (!thumbEl) return;
+
+      if (albumArtUrl && /^https:\/\//i.test(albumArtUrl)) {
+        const img = document.createElement('img');
+        img.src = albumArtUrl;
+        img.alt = titleText ? `${titleText} cover` : 'Album cover';
+        img.className = 'w-full h-full object-cover';
+        img.onerror = () => {
+          thumbEl.textContent = '♪';
+        };
+        thumbEl.replaceChildren(img);
+      } else {
+        thumbEl.textContent = '♪';
+      }
+    }
+
+    function renderSongWidget(track, isNowPlaying) {
+      const nameEl = document.getElementById('song-name');
+      const subEl = document.getElementById('song-sub');
+
+      if (!track || !track.title) {
+        renderSongThumbnail('', '');
+        if (nameEl) nameEl.textContent = 'No track loaded';
+        if (subEl) subEl.textContent = 'Awaiting Last.fm track data';
+        return;
+      }
+
+      renderSongThumbnail(track.albumArtUrl, track.title);
+      if (nameEl) nameEl.textContent = track.title;
+      if (subEl) {
+        if (isNowPlaying) {
+          subEl.textContent = track.artist
+            ? `Now playing • ${track.artist}`
+            : 'Now playing';
+        } else {
+          const ago = formatRelativePlayedAgo(track.playedAtMs);
+          if (track.artist && ago) {
+            subEl.textContent = `${track.artist} • ${ago}`;
+          } else if (track.artist) {
+            subEl.textContent = track.artist;
+          } else if (ago) {
+            subEl.textContent = `Played ${ago}`;
+          } else {
+            subEl.textContent = 'Last played on Last.fm';
+          }
+        }
+      }
+    }
+
+    async function updateLastFmTrack() {
+      const user = (LASTFM_CONFIG.username || '').trim();
+      const apiKey = (LASTFM_CONFIG.apiKey || '').trim();
+      if (!user || !apiKey) return;
+
+      try {
+        const endpoint = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(user)}&api_key=${encodeURIComponent(apiKey)}&format=json&limit=1`;
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`Last.fm HTTP ${res.status}`);
+
+        const data = await res.json();
+        const tracks = data?.recenttracks?.track;
+        const latest = Array.isArray(tracks) ? tracks[0] : tracks;
+        if (!latest || typeof latest.name !== 'string' || !latest.name.trim()) {
+          throw new Error('No recent tracks returned');
+        }
+
+        const isNowPlaying = latest['@attr']?.nowplaying === 'true';
+        const uts = Number(latest?.date?.uts);
+        const playedAtMs = !isNowPlaying && Number.isFinite(uts) && uts > 0
+          ? uts * 1000
+          : Date.now();
+
+        const trackObj = {
+          title: latest.name.trim(),
+          artist: typeof latest.artist?.['#text'] === 'string' ? latest.artist['#text'].trim() : '',
+          albumArtUrl: pickLastFmCover(latest.image),
+          playedAtMs
+        };
+
+        saveLatestMusic(trackObj);
+        renderSongWidget(trackObj, isNowPlaying);
+      } catch (_) {
+        const savedTrack = readSavedLatestMusic();
+        renderSongWidget(savedTrack, false);
+      }
+    }
+
+    async function updateDiscordPresence() {
+      const box = document.getElementById('discord-status-box');
+      const dot = document.getElementById('discord-status-dot');
+      const text = document.getElementById('discord-status-text');
+      if (!box || !dot || !text || !DISCORD_USER_ID) return;
+
+      try {
+        const res = await fetch(
+          `https://api.lanyard.rest/v1/users/${encodeURIComponent(DISCORD_USER_ID)}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) throw new Error(`Lanyard returned ${res.status}`);
+
+        const json = await res.json();
+        const data = json?.data || {};
+        const status = data.discord_status || 'offline';
+        const theme = DISCORD_STATUS_STYLES[status] || DISCORD_STATUS_STYLES.offline;
+
+        text.textContent = theme.label;
+        text.style.color = theme.text;
+        dot.style.backgroundColor = theme.dot;
+        dot.style.boxShadow = `0 0 6px ${theme.dot}`;
+        box.style.borderColor = theme.border;
+        box.style.backgroundColor = theme.bg;
+      } catch (_) {
+        const fallback = DISCORD_STATUS_STYLES.offline;
+        text.textContent = fallback.label;
+        text.style.color = fallback.text;
+        dot.style.backgroundColor = fallback.dot;
+        dot.style.boxShadow = 'none';
+        box.style.borderColor = fallback.border;
+        box.style.backgroundColor = fallback.bg;
+      }
+    }
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function detectGitHubRepoInfo() {
+      const host = window.location.hostname || '';
+      const pathParts = (window.location.pathname || '/').split('/').filter(Boolean);
+      let owner = BLOG_CONFIG.githubOwner;
+      let repo = BLOG_CONFIG.githubRepo;
+
+      if (host.endsWith('.github.io')) {
+        const ghUser = host.replace('.github.io', '');
+        if (!owner) owner = ghUser;
+        if (!repo) {
+          repo = pathParts.length > 0 ? pathParts[0] : `${ghUser}.github.io`;
+        }
+      }
+      return { owner, repo, branch: BLOG_CONFIG.githubBranch || 'main' };
+    }
+
+    function parseFrontmatterAndBody(rawMarkdown, fallbackFilename) {
+      let title = fallbackFilename.replace(/\.md$/i, '').replace(/[-_]+/g, ' ');
+      let date = '';
+      let body = rawMarkdown.replace(/\r\n/g, '\n');
+
+      const fmMatch = body.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
+      if (fmMatch) {
+        const frontmatter = fmMatch[1];
+        body = body.slice(fmMatch[0].length);
+
+        const tMatch = frontmatter.match(/^title:\s*(.+)$/mi);
+        const dMatch = frontmatter.match(/^date:\s*(.+)$/mi);
+        if (tMatch) title = tMatch[1].trim().replace(/^["']|["']$/g, '');
+        if (dMatch) date = dMatch[1].trim().replace(/^["']|["']$/g, '');
+      }
+
+      if (!fmMatch) {
+        const h1Match = body.match(/^#\s+(.+)$/m);
+        if (h1Match) {
+          title = h1Match[1].trim();
+        }
+      }
+
+      return { title, date, body };
+    }
+
+    function renderInlineMarkdown(text) {
+      let out = esc(text);
+      out = out.replace(/`([^`]+)`/g, (_, code) =>
+        `<code class="px-1 bg-[#05080a] border border-[#2c413e] text-[#4df2c3] font-mono-tight text-[13px]">${code}</code>`
+      );
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-[#e2f2ee] font-bold">$1</strong>');
+      out = out.replace(/\*([^*]+)\*/g, '<em class="text-[#b8d4cd] italic">$1</em>');
+      out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+        const safeUrl = url.trim();
+        const isSafe = /^(https?:\/\/|\/|\.\/|\.\.\/|#|mailto:)/i.test(safeUrl);
+        if (!isSafe) return label;
+        return `<a href="${esc(safeUrl)}" target="_blank" rel="noreferrer noopener" class="indie-link">${label}</a>`;
+      });
+      return out;
+    }
+
+    function markdownToHtml(markdownText) {
+      const lines = markdownText.replace(/\r\n/g, '\n').split('\n');
+      const htmlParts = [];
+      let inCodeBlock = false;
+      let codeLines = [];
+      let inList = false;
+
+      const flushList = () => {
+        if (inList) {
+          htmlParts.push('</ul>');
+          inList = false;
+        }
+      };
+
+      for (const line of lines) {
+        if (/^```/.test(line.trim())) {
+          flushList();
+          if (!inCodeBlock) {
+            inCodeBlock = true;
+            codeLines = [];
+          } else {
+            htmlParts.push(
+              `<pre class="p-2 bg-[#05080a] border border-[#2c413e] overflow-x-auto font-mono-tight text-[12.5px] text-[#c4d6d1] leading-[1.25]"><code>${esc(codeLines.join('\n'))}</code></pre>`
+            );
+            inCodeBlock = false;
+          }
+          continue;
+        }
+
+        if (inCodeBlock) {
+          codeLines.push(line);
+          continue;
+        }
+
+        const trimmed = line.trim();
+        if (!trimmed) {
+          flushList();
+          continue;
+        }
+
+        const h1 = trimmed.match(/^#\s+(.+)$/);
+        const h2 = trimmed.match(/^##\s+(.+)$/);
+        const h3 = trimmed.match(/^###\s+(.+)$/);
+        const quote = trimmed.match(/^>\s?(.*)$/);
+        const li = trimmed.match(/^[-*+]\s+(.+)$/);
+
+        if (h1) {
+          flushList();
+          htmlParts.push(`<div class="font-silk text-[11px] text-[#4df2c3] pt-1">${renderInlineMarkdown(h1[1])}</div>`);
+        } else if (h2) {
+          flushList();
+          htmlParts.push(`<div class="font-silk text-[10px] text-[#57e5ca] pt-1">${renderInlineMarkdown(h2[1])}</div>`);
+        } else if (h3) {
+          flushList();
+          htmlParts.push(`<div class="font-bold text-[#ffd86b] pt-0.5">${renderInlineMarkdown(h3[1])}</div>`);
+        } else if (quote) {
+          flushList();
+          htmlParts.push(
+            `<blockquote class="border-l-2 border-[#48b89f] pl-2 text-[#9bb5af] italic">${renderInlineMarkdown(quote[1])}</blockquote>`
+          );
+        } else if (li) {
+          if (!inList) {
+            htmlParts.push('<ul class="list-disc pl-4 space-y-0.5 text-[#c4d6d1]">');
+            inList = true;
+          }
+          htmlParts.push(`<li>${renderInlineMarkdown(li[1])}</li>`);
+        } else {
+          flushList();
+          htmlParts.push(`<p class="text-[#c4d6d1]">${renderInlineMarkdown(trimmed)}</p>`);
+        }
+      }
+
+      flushList();
+      if (inCodeBlock) {
+        htmlParts.push(
+          `<pre class="p-2 bg-[#05080a] border border-[#2c413e] overflow-x-auto font-mono-tight text-[12.5px] text-[#c4d6d1]"><code>${esc(codeLines.join('\n'))}</code></pre>`
+        );
+      }
+
+      return htmlParts.join('') || '<p class="text-[#738c86]">Empty markdown file.</p>';
+    }
+
+    async function discoverMarkdownFiles() {
+      try {
+        const manifestRes = await fetch(`./${BLOG_CONFIG.manifestFile}?t=${Date.now()}`, { cache: 'no-store' });
+        if (manifestRes.ok) {
+          const data = await manifestRes.json();
+          if (Array.isArray(data)) {
+            return data
+              .map(item => (typeof item === 'string' ? item : item?.file || item?.path || ''))
+              .map(f => f.trim().replace(/^\/?blog\//i, ''))
+              .filter(f => f.toLowerCase().endsWith('.md'));
+          }
+        }
+      } catch (_) {}
+
+      const { owner, repo, branch } = detectGitHubRepoInfo();
+      if (owner && repo) {
+        try {
+          const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(BLOG_CONFIG.dir)}?ref=${encodeURIComponent(branch)}`;
+          const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github.v3+json' } });
+          if (res.ok) {
+            const items = await res.json();
+            if (Array.isArray(items)) {
+              return items
+                .filter(entry => entry && entry.type === 'file' && /\.md$/i.test(entry.name))
+                .map(entry => entry.name);
+            }
+          }
+        } catch (_) {}
+      }
+
+      return [];
+    }
+
+    function renderGitHubProjects() {
+      const projEl = document.getElementById('projects-main');
+      if (!projEl) return;
+
+      const user = GITHUB_PROFILE_CONFIG.username || 'alqix';
+      if (!githubRepos.length) {
+        projEl.innerHTML = `
+          <div class="text-[14px] text-[#738c86]">
+            No public repositories found for <span class="text-[#57e5ca]">@${esc(user)}</span>.
+          </div>
+        `;
+        return;
+      }
+
+      projEl.innerHTML = githubRepos
+        .map(repo => {
+          const name = esc(repo.name || 'untitled-repo');
+          const repoUrl = esc(repo.html_url || `https://github.com/${encodeURIComponent(user)}`);
+          const stars = Number.isFinite(Number(repo.stargazers_count)) ? Number(repo.stargazers_count) : 0;
+          const rawDesc = repo.description
+            ? repo.description
+            : 'No description provided on GitHub.';
+          const langSuffix = repo.language ? ` [${repo.language}]` : '';
+          const desc = esc(`${rawDesc}${langSuffix}`);
+
+          return `
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[#ffd86b] mr-1">☾</span>
+                  <a href="${repoUrl}" target="_blank" rel="noreferrer noopener" class="indie-link font-bold">
+                    ${name}
+                  </a>
+                </div>
+                <span class="inline-flex items-center gap-0.5 font-mono-tight text-[13px] font-bold text-[#ffd86b] shrink-0"><span class="text-[22px] leading-none">★</span><span class="leading-none translate-y-[3px]">${stars}</span></span>
+              </div>
+              <div class="text-[14px] text-[#9bb5af] pl-3.5 leading-[1.16]">
+                ${desc}
+                <a href="${repoUrl}" target="_blank" rel="noreferrer noopener" class="indie-link ml-1">
+                  Link
+                </a>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function loadGitHubRepositories() {
+      const projEl = document.getElementById('projects-main');
+      const user = (GITHUB_PROFILE_CONFIG.username || 'alqix').trim();
+
+      if (projEl) {
+        projEl.innerHTML = `
+          <div class="text-[14px] text-[#738c86]">
+            Fetching popular repositories from GitHub (@${esc(user)})...
+          </div>
+        `;
+      }
+
+      try {
+        const apiUrl = `https://api.github.com/users/${encodeURIComponent(user)}/repos?sort=updated&per_page=100`;
+        const res = await fetch(apiUrl, {
+          headers: { Accept: 'application/vnd.github.v3+json' }
+        });
+
+        if (!res.ok) {
+          throw new Error(`GitHub API returned ${res.status}`);
+        }
+
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          throw new Error('Unexpected GitHub response format');
+        }
+
+        const filtered = data.filter(repo =>
+          repo && !repo.archived && (GITHUB_PROFILE_CONFIG.includeForks || !repo.fork)
+        );
+
+        const sorted = GITHUB_PROFILE_CONFIG.sortByPopularity
+          ? [...filtered].sort((a, b) => {
+              const starDiff = (b.stargazers_count || 0) - (a.stargazers_count || 0);
+              if (starDiff !== 0) return starDiff;
+              const forkDiff = (b.forks_count || 0) - (a.forks_count || 0);
+              if (forkDiff !== 0) return forkDiff;
+              return new Date(b.pushed_at || b.updated_at || 0) - new Date(a.pushed_at || a.updated_at || 0);
+            })
+          : filtered;
+
+        githubRepos = sorted.slice(0, GITHUB_PROFILE_CONFIG.maxRepos || 6);
+        renderGitHubProjects();
+      } catch (err) {
+        if (projEl) {
+          projEl.innerHTML = `
+            <div class="text-[14px] text-[#e05555]">
+              Could not load GitHub repositories for @${esc(user)} (${esc(err && err.message ? err.message : 'network error')}).
+            </div>
+          `;
+        }
+      }
+    }
+
+    async function loadBlogPostsFromRepo() {
+      const blogEl = document.getElementById('blog-entries');
+      if (blogEl) {
+        blogEl.innerHTML = `<li class="text-[#738c86]">Loading markdown files from ${esc(BLOG_CONFIG.dir)}/...</li>`;
+      }
+
+      const files = await discoverMarkdownFiles();
+      if (!files.length) {
+        dynamicPosts = [];
+        renderBlogList();
+        return;
+      }
+
+      const loaded = [];
+      for (const fileName of files) {
+        const safeName = fileName.replace(/^\/+/, '');
+        const filePath = `./${BLOG_CONFIG.dir}/${safeName}`;
+        try {
+          const r = await fetch(`${filePath}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!r.ok) continue;
+          const rawMd = await r.text();
+          const parsed = parseFrontmatterAndBody(rawMd, safeName);
+          loaded.push({
+            id: safeName,
+            filePath,
+            title: parsed.title,
+            date: parsed.date,
+            rawMarkdown: parsed.body
+          });
+        } catch (_) {}
+      }
+
+      dynamicPosts = loaded;
+      renderBlogList();
+    }
+
+    function renderBlogList() {
+      const blogEl = document.getElementById('blog-entries');
+      if (!blogEl) return;
+
+      if (!dynamicPosts.length) {
+        blogEl.innerHTML = `<li class="text-[#738c86]">No .md posts found in ${esc(BLOG_CONFIG.dir)}/ yet.</li>`;
+        return;
+      }
+
+      blogEl.innerHTML = dynamicPosts
+        .map(p => {
+          const encodedId = encodeURIComponent(p.id);
+          const dateLabel = p.date ? ` — ${esc(p.date)}` : '';
+          return `
+            <li>
+              <button type="button" onclick="openPost('${encodedId}')" class="indie-link text-left">
+                &gt;${esc(p.title)}
+              </button>
+              <span class="text-[#9bb5af]">${dateLabel}</span>
+            </li>
+          `;
+        })
+        .join('');
+    }
+
+    function buildSections() {
+      renderBlogList();
+      renderGitHubProjects();
+
+      const sysL = document.getElementById('sys-col-left');
+      const sysR = document.getElementById('sys-col-right');
+      if (sysL) {
+        sysL.innerHTML = LEFT_HOSTS.map(h => renderHostRow(h)).join('');
+      }
+      if (sysR) {
+        sysR.innerHTML = RIGHT_HOSTS.map(h => renderHostRow(h)).join('');
+      }
+      updateSysSummaryBadge();
+
+      const starsEl = document.getElementById('stars-list');
+      if (starsEl) {
+        starsEl.innerHTML = STARS_ITEMS.map((item, idx) => `
+          <button
+            type="button"
+            data-index="${idx}"
+            data-action="${item.action}"
+            onclick="onStarClick('${item.action}', '${esc(item.label)}', ${idx})"
+            class="stars-row ${item.action === 'home' ? 'active' : ''}"
+          >
+            <span class="text-[#ffd86b]">☆</span>
+            <span>${esc(item.label)}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function renderHostRow(host) {
+      const inactive = isHostInactive(host);
+      const st = hostStates[host] || {
+        status: inactive ? 'OFF' : 'CHK',
+        detail: inactive ? 'Inactive placeholder service' : 'Checking...'
+      };
+      const code = inactive ? 'OFF' : String(st.status || 'NA').toUpperCase();
+      let codeToneClass = inactive ? 'sys-code-crt sys-code-inactive' : 'sys-code-crt sys-code-na';
+      if (!inactive) {
+        if (code === 'OK') codeToneClass = 'sys-code-crt sys-code-ok';
+        else if (code === 'ERR') codeToneClass = 'sys-code-crt sys-code-err';
+        else if (code === 'CHK') codeToneClass = 'sys-code-crt sys-code-warn';
+      }
+
+      return `
+        <div class="${inactive ? 'sys-host-inactive' : ''}" title="${esc(`${host}: ${st.detail}`)}">
+          <span class="text-[#c2cfcb] font-mono-tight">[</span>
+          <span class="${codeToneClass}">${esc(code)}</span>
+          <span class="text-[#c2cfcb] font-mono-tight">]</span>
+          <span class="font-vt text-[14.5px] ${inactive ? 'text-[#7c8c88]' : 'text-[#ced9d5]'}">${esc(host)}</span>
+        </div>
+      `;
+    }
+
+    function updateSysSummaryBadge() {
+      const badge = document.getElementById('sys-summary-badge');
+      if (!badge) return;
+      const activeHosts = [...LEFT_HOSTS, ...RIGHT_HOSTS].filter(h => !isHostInactive(h));
+      const states = activeHosts.map(h => (hostStates[h] ? String(hostStates[h].status || 'NA').toUpperCase() : 'NA'));
+      if (states.some(s => s === 'CHK')) {
+        badge.textContent = 'CHK';
+        badge.className = 'sys-code-crt sys-code-warn';
+      } else if (states.length > 0 && states.every(s => s === 'OK')) {
+        badge.textContent = 'OK';
+        badge.className = 'sys-code-crt sys-code-ok';
+      } else if (states.every(s => s === 'NA')) {
+        badge.textContent = 'NA';
+        badge.className = 'sys-code-crt sys-code-na';
+      } else {
+        badge.textContent = 'ERR';
+        badge.className = 'sys-code-crt sys-code-err';
+      }
+    }
+
+    async function probeHost(host) {
+      if (isHostInactive(host)) {
+        hostStates[host] = { status: 'OFF', detail: 'Inactive placeholder service' };
+        return;
+      }
+
+      const url = HOST_URLS[host];
+      if (!url) {
+        hostStates[host] = { status: 'ERR', detail: 'No endpoint configured' };
+        return;
+      }
+
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
+      const start = performance.now();
+
+      try {
+        await fetch(`${url}${url.includes('?') ? '&' : '?'}_chk=${Date.now()}`, {
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        const ms = Math.round(performance.now() - start);
+        hostStates[host] = { status: 'OK', detail: `Reachable (${ms}ms)` };
+      } catch (_) {
+        hostStates[host] = { status: 'ERR', detail: 'Unreachable or timed out' };
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    async function refreshSystemStatuses() {
+      const hosts = [...LEFT_HOSTS, ...RIGHT_HOSTS];
+      await Promise.all(hosts.map(h => probeHost(h)));
+      const sysL = document.getElementById('sys-col-left');
+      const sysR = document.getElementById('sys-col-right');
+      if (sysL) sysL.innerHTML = LEFT_HOSTS.map(h => renderHostRow(h)).join('');
+      if (sysR) sysR.innerHTML = RIGHT_HOSTS.map(h => renderHostRow(h)).join('');
+      updateSysSummaryBadge();
+    }
+
+    function onStarClick(action, label, index = -1) {
+      document.querySelectorAll('.stars-row').forEach((btn, i) => {
+        const isMatch = index >= 0 ? i === index : btn.dataset.action === action;
+        btn.classList.toggle('active', isMatch);
+      });
+
+      if (action === 'home') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      if (action === 'about') {
+        const aboutItem = STARS_ITEMS.find(item => item.action === 'about');
+        if (aboutItem && aboutItem.url) {
+          window.location.href = aboutItem.url;
+          return;
+        }
+      }
+      if (action === 'blog') {
+        document.getElementById('box-blog')?.scrollIntoView({ behavior: 'smooth' });
+        return;
+      }
+      if (action === 'guestbook') {
+        const guestbookItem = STARS_ITEMS.find(item => item.action === 'guestbook');
+        if (guestbookItem && guestbookItem.url) {
+          window.open(guestbookItem.url, '_blank', 'noopener,noreferrer');
+          return;
+        }
+      }
+      if (action === 'link') {
+        const targetItem = STARS_ITEMS.find(item => item.action === 'link' && item.label === label);
+        if (targetItem && targetItem.url) {
+          if (targetItem.url.startsWith('mailto:')) {
+            window.location.href = targetItem.url;
+          } else {
+            window.open(targetItem.url, '_blank', 'noopener,noreferrer');
+          }
+          return;
+        }
+      }
+    }
+
+    async function openPost(encodedId) {
+      const id = decodeURIComponent(encodedId || '');
+      const post = dynamicPosts.find(p => p.id === id);
+      const modal = document.getElementById('entry-modal');
+      const heading = document.getElementById('modal-heading');
+      const content = document.getElementById('modal-content');
+      if (!modal || !heading || !content) return;
+
+      heading.textContent = post ? `BLOG // ${post.id}` : 'BLOG // NOT FOUND';
+      if (!post) {
+        content.innerHTML = `<p class="text-[#9bb5af]">Markdown post could not be found.</p>`;
+      } else {
+        content.innerHTML = `
+          <div class="font-silk text-[10px] text-[#4df2c3]">${esc(post.title)}</div>
+          ${post.date ? `<div class="text-[12.5px] text-[#738c86]">${esc(post.date)}</div>` : ''}
+          <div class="space-y-1.5 pt-1">${markdownToHtml(post.rawMarkdown)}</div>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEntryModal() {
+      const modal = document.getElementById('entry-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function formatTweetRelativeAge(dateInput) {
+      if (!dateInput) return ' • recent';
+      const ts = Date.parse(dateInput);
+      if (!Number.isFinite(ts)) return ' • recent';
+      const diffSec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return ` • ${diffSec}s`;
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return ` • ${diffMin}m`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return ` • ${diffHr}h`;
+      const diffDay = Math.floor(diffHr / 24);
+      return ` • ${diffDay}d`;
+    }
+
+    function cleanTweetPlainText(raw) {
+      return String(raw || '')
+        .replace(/<[^>]+>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function isStrictOwnPost(item, handle = 'alqixir') {
+      const target = handle.toLowerCase();
+      const rawTitle = String(item?.title || '').trim();
+      const rawDesc = String(item?.description || item?.content || '').trim();
+      const text = cleanTweetPlainText(rawTitle || rawDesc);
+      const link = String(item?.link || item?.guid || '').toLowerCase();
+      const author = String(item?.author || item?.creator || '').trim().toLowerCase();
+
+      if (!text) return false;
+      if (/^(rt|r)\s*@/i.test(rawTitle) || /^(rt|r)\s*@/i.test(text)) return false;
+      if (/^rt\b[:\s]/i.test(text) || /\bretweeted\b/i.test(rawTitle) || /\breposted\b/i.test(rawTitle)) return false;
+      if (item?.retweeted_status || item?.isRetweet) return false;
+      if (/^r\s+to\s+@/i.test(rawTitle) || /^@([a-z0-9_]+)/i.test(text)) return false;
+
+      if (author) {
+        const cleanAuthor = author.replace(/^@/, '');
+        if (cleanAuthor !== target && !cleanAuthor.includes(target)) return false;
+      }
+
+      const statusUserMatch = link.match(/(?:x\.com|twitter\.com|nitter\.[^/]+)\/([a-z0-9_]+)\/status\//i);
+      if (statusUserMatch && statusUserMatch[1].toLowerCase() !== target) {
+        return false;
+      }
+
+      return true;
+    }
+
+    function readCachedAlqixirPosts(handle = 'alqixir') {
+      const cacheKey = `${TWEET_CACHE_STORAGE_PREFIX}${String(handle || 'alqixir').toLowerCase()}`;
+      try {
+        const raw = window.localStorage.getItem(cacheKey);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.fetchedAt !== 'number' || !Array.isArray(parsed.posts)) {
+          return null;
+        }
+        const ageMs = Date.now() - parsed.fetchedAt;
+        if (ageMs < 0 || ageMs >= TWEET_CACHE_TTL_MS) {
+          return null;
+        }
+        return parsed.posts.filter(p => p && typeof p.text === 'string' && p.text.trim().length > 0);
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeCachedAlqixirPosts(handle = 'alqixir', posts = []) {
+      if (!Array.isArray(posts) || posts.length === 0) return;
+      const cacheKey = `${TWEET_CACHE_STORAGE_PREFIX}${String(handle || 'alqixir').toLowerCase()}`;
+      try {
+        window.localStorage.setItem(
+          cacheKey,
+          JSON.stringify({
+            fetchedAt: Date.now(),
+            posts
+          })
+        );
+      } catch (_) {}
+    }
+
+    async function fetchStrictAlqixirOwnPosts(handle = 'alqixir') {
+      const cachedPosts = readCachedAlqixirPosts(handle);
+      if (cachedPosts && cachedPosts.length > 0) {
+        return cachedPosts;
+      }
+
+      const safeHandle = encodeURIComponent(handle);
+      const cacheBust = Date.now();
+      const fxRssUrl = `https://fxtwitter.com/${safeHandle}/feed.xml?_=${cacheBust}`;
+
+      const fxController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const fxTimer = fxController ? setTimeout(() => fxController.abort(), 5000) : null;
+      try {
+        const res = await fetch(fxRssUrl, {
+          cache: 'no-store',
+          signal: fxController ? fxController.signal : undefined
+        });
+        if (res.ok && typeof DOMParser !== 'undefined') {
+          const xmlText = await res.text();
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(xmlText, 'application/xml');
+          const nodes = Array.from(doc.querySelectorAll('item, entry'));
+
+          const parsedItems = nodes.map(node => {
+            const getText = selector => node.querySelector(selector)?.textContent?.trim() || '';
+            const linkEl = node.querySelector('link');
+            const link =
+              linkEl?.getAttribute('href')?.trim() ||
+              linkEl?.textContent?.trim() ||
+              getText('guid');
+            const author =
+              getText('author > name') ||
+              getText('dc\\:creator') ||
+              getText('author') ||
+              handle;
+            const title = getText('title');
+            const description =
+              getText('description') ||
+              getText('content\\:encoded') ||
+              getText('content') ||
+              getText('summary');
+            const pubDate =
+              getText('pubDate') ||
+              getText('published') ||
+              getText('updated');
+
+            return {
+              title,
+              description,
+              link,
+              author,
+              pubDate
+            };
+          });
+
+          const ownPosts = parsedItems
+            .filter(item => isStrictOwnPost(item, handle))
+            .map(item => {
+              const text = cleanTweetPlainText(item.title || item.description);
+              const rawLink = String(item.link || '').trim();
+              const statusMatch = rawLink.match(/\/([a-z0-9_]+\/status\/\d+)/i);
+              const url = statusMatch
+                ? `https://twitter.com/${statusMatch[1]}`
+                : (/^https:\/\//i.test(rawLink) ? rawLink : `https://twitter.com/${safeHandle}`);
+              return {
+                age: formatTweetRelativeAge(item.pubDate),
+                text,
+                url,
+                mood: ''
+              };
+            })
+            .filter(post => post.text.length > 0);
+
+          if (ownPosts.length > 0) {
+            writeCachedAlqixirPosts(handle, ownPosts);
+            return ownPosts;
+          }
+        }
+      } catch (_) {
+      } finally {
+        if (fxTimer) clearTimeout(fxTimer);
+      }
+
+      return [];
+    }
+
+    async function syncAlqixirOwnTweets(manual = false) {
+      const ageEl = document.getElementById('st-age');
+      const txtEl = document.getElementById('st-text');
+      const moodEl = document.getElementById('st-mood');
+
+      if (txtEl && manual) {
+        txtEl.textContent = 'fetching latest @alqixir own post...';
+      }
+
+      const posts = await fetchStrictAlqixirOwnPosts('alqixir');
+      if (posts.length > 0) {
+        const latest = posts[0];
+        if (ageEl) ageEl.textContent = latest.age;
+        if (txtEl) {
+          txtEl.textContent = latest.text;
+          txtEl.setAttribute('href', latest.url || 'https://twitter.com/alqixir');
+        }
+        if (moodEl) moodEl.textContent = latest.mood;
+      } else {
+        if (ageEl) ageEl.textContent = ' • --';
+        if (txtEl) {
+          txtEl.textContent = 'Could not reach public @alqixir feed (no retweets shown).';
+          txtEl.setAttribute('href', 'https://twitter.com/alqixir');
+        }
+        if (moodEl) moodEl.textContent = '⚠ X/RSS mirrors blocked or empty';
+      }
+    }
+
+    function applyWidgetOptions() {
+      const disableRain = Boolean(document.getElementById('opt-disable-rain')?.checked);
+      isRainActive = !disableRain;
+    }
+
+    function getLunarPhaseInfo(date = new Date()) {
+      const synodicMonth = 29.530588853;
+      const msPerDay = 86400000;
+      const knownNewMoonMs = Date.UTC(2000, 0, 6, 18, 14, 0);
+      const daysSince = (date.getTime() - knownNewMoonMs) / msPerDay;
+      const phase = (((daysSince % synodicMonth) + synodicMonth) % synodicMonth) / synodicMonth;
+
+      let label = 'Waning Gibbous';
+      if (phase < 0.03 || phase >= 0.97) label = 'New Moon';
+      else if (phase < 0.22) label = 'Waxing Crescent';
+      else if (phase < 0.28) label = 'First Quarter';
+      else if (phase < 0.47) label = 'Waxing Gibbous';
+      else if (phase < 0.53) label = 'Full Moon';
+      else if (phase < 0.72) label = 'Waning Gibbous';
+      else if (phase < 0.78) label = 'Last Quarter';
+      else label = 'Waning Crescent';
+
+      return { phase, label };
+    }
+
+    function normalizeDeg(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function formatDegArcmin(deg) {
+      const norm = normalizeDeg(deg);
+      let wholeDeg = Math.floor(norm);
+      let arcmin = Math.round((norm - wholeDeg) * 60);
+      if (arcmin === 60) {
+        arcmin = 0;
+        wholeDeg = (wholeDeg + 1) % 360;
+      }
+      return `${wholeDeg}° ${String(arcmin).padStart(2, '0')}'`;
+    }
+
+    // Approximate topocentric lunar azimuth and altitude from UTC time and observer lat/lon (deg)
+    function computeMoonHorizontalCoords(date, latDeg, lonDeg) {
+      const deg2rad = Math.PI / 180;
+      const rad2deg = 180 / Math.PI;
+      const msPerDay = 86400000;
+
+      const d = (date.getTime() - Date.UTC(2000, 0, 1, 12, 0, 0)) / msPerDay;
+
+      // Lunar orbital elements (degrees)
+      const N = normalizeDeg(125.1228 - 0.0529538083 * d);
+      const i = 5.1454;
+      const w = normalizeDeg(318.0634 + 0.1643573223 * d);
+      const a = 60.2666;
+      const e = 0.054900;
+      const M = normalizeDeg(115.3654 + 13.0649929509 * d);
+
+      const Mrad = M * deg2rad;
+      let E = Mrad + e * Math.sin(Mrad) * (1 + e * Math.cos(Mrad));
+      for (let iter = 0; iter < 5; iter++) {
+        E = E - (E - e * Math.sin(E) - Mrad) / (1 - e * Math.cos(E));
+      }
+
+      const xv = a * (Math.cos(E) - e);
+      const yv = a * (Math.sqrt(1 - e * e) * Math.sin(E));
+      const v = Math.atan2(yv, xv);
+      const r = Math.hypot(xv, yv);
+
+      const Nrad = N * deg2rad;
+      const irad = i * deg2rad;
+      const vwRad = v + w * deg2rad;
+
+      const xh = r * (Math.cos(Nrad) * Math.cos(vwRad) - Math.sin(Nrad) * Math.sin(vwRad) * Math.cos(irad));
+      const yh = r * (Math.sin(Nrad) * Math.cos(vwRad) + Math.cos(Nrad) * Math.sin(vwRad) * Math.cos(irad));
+      const zh = r * (Math.sin(vwRad) * Math.sin(irad));
+
+      const oblecl = (23.4393 - 3.563e-7 * d) * deg2rad;
+      const xe = xh;
+      const ye = yh * Math.cos(oblecl) - zh * Math.sin(oblecl);
+      const ze = yh * Math.sin(oblecl) + zh * Math.cos(oblecl);
+
+      const raRad = Math.atan2(ye, xe);
+      const decRad = Math.asin(Math.max(-1, Math.min(1, ze / Math.hypot(xe, ye, ze))));
+
+      // Greenwich Mean Sidereal Time (GMST) in degrees
+      const gmstDeg = normalizeDeg(280.46061837 + 360.98564736629 * d);
+      const lstDeg = normalizeDeg(gmstDeg + lonDeg);
+      let haRad = (lstDeg * deg2rad) - raRad;
+      haRad = Math.atan2(Math.sin(haRad), Math.cos(haRad));
+
+      const latRad = latDeg * deg2rad;
+      const sinAlt =
+        Math.sin(latRad) * Math.sin(decRad) +
+        Math.cos(latRad) * Math.cos(decRad) * Math.cos(haRad);
+      const altRad = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+
+      // Azimuth measured clockwise from North (0 = N, 90 = E, 180 = S, 270 = W)
+      const cosAlt = Math.cos(altRad);
+      let azDeg = 0;
+      if (Math.abs(cosAlt) > 1e-6) {
+        const sinAz = -Math.cos(decRad) * Math.sin(haRad) / cosAlt;
+        const cosAz =
+          (Math.sin(decRad) - Math.sin(latRad) * sinAlt) /
+          (Math.cos(latRad) * cosAlt);
+        azDeg = normalizeDeg(Math.atan2(sinAz, cosAz) * rad2deg);
+      }
+
+      return {
+        azimuthDeg: azDeg,
+        altitudeDeg: altRad * rad2deg
+      };
+    }
+
+    function readCachedIpCoords() {
+      try {
+        const raw = window.localStorage.getItem(IP_GEO_CACHE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.fetchedAt !== 'number') return null;
+        const ageMs = Date.now() - parsed.fetchedAt;
+        if (ageMs < 0 || ageMs >= IP_GEO_CACHE_TTL_MS) return null;
+        const lat = Number(parsed.lat);
+        const lon = Number(parsed.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+          return null;
+        }
+        return { lat, lon };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeCachedIpCoords(lat, lon) {
+      try {
+        window.localStorage.setItem(
+          IP_GEO_CACHE_STORAGE_KEY,
+          JSON.stringify({ fetchedAt: Date.now(), lat, lon })
+        );
+      } catch (_) {}
+    }
+
+    async function fetchIpApproximateCoords() {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 4500) : null;
+      try {
+        const res = await fetch('https://ipapi.co/json/', {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        });
+        if (!res.ok) throw new Error(`IP geo HTTP ${res.status}`);
+        const data = await res.json();
+        const lat = Number(data?.latitude);
+        const lon = Number(data?.longitude);
+        if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+          return { lat, lon };
+        }
+      } catch (_) {
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      return null;
+    }
+
+    async function ensureIpObserverCoords() {
+      if (ipGeoLookupStarted) return;
+      ipGeoLookupStarted = true;
+
+      const cached = readCachedIpCoords();
+      if (cached) {
+        observerCoords = cached;
+        updateMoonPhase();
+        return;
+      }
+
+      const fetched = await fetchIpApproximateCoords();
+      if (fetched) {
+        observerCoords = fetched;
+        writeCachedIpCoords(fetched.lat, fetched.lon);
+        updateMoonPhase();
+      }
+    }
+
+    function renderRealisticMoon(phase) {
+      const canvas = document.getElementById('moon-phase-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = Math.min(cx, cy) - 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const surfaceCanvas = document.createElement('canvas');
+      surfaceCanvas.width = w;
+      surfaceCanvas.height = h;
+      const sctx = surfaceCanvas.getContext('2d');
+      if (!sctx) return;
+
+      sctx.save();
+      sctx.beginPath();
+      sctx.arc(cx, cy, r, 0, Math.PI * 2);
+      sctx.clip();
+
+      const baseGrad = sctx.createRadialGradient(
+        cx - r * 0.25,
+        cy - r * 0.25,
+        r * 0.1,
+        cx,
+        cy,
+        r * 1.05
+      );
+      baseGrad.addColorStop(0, '#eef3f5');
+      baseGrad.addColorStop(0.55, '#c7d2d6');
+      baseGrad.addColorStop(1, '#8c9ba1');
+      sctx.fillStyle = baseGrad;
+      sctx.fillRect(0, 0, w, h);
+
+      const maria = [
+        { x: cx - r * 0.22, y: cy - r * 0.16, rx: r * 0.34, ry: r * 0.24, rot: -0.25, alpha: 0.28 },
+        { x: cx + r * 0.18, y: cy - r * 0.22, rx: r * 0.26, ry: r * 0.18, rot: 0.35, alpha: 0.24 },
+        { x: cx - r * 0.05, y: cy + r * 0.22, rx: r * 0.36, ry: r * 0.2, rot: -0.15, alpha: 0.25 },
+        { x: cx + r * 0.28, y: cy + r * 0.15, rx: r * 0.2, ry: r * 0.16, rot: 0.2, alpha: 0.2 }
+      ];
+
+      for (const m of maria) {
+        sctx.save();
+        sctx.translate(m.x, m.y);
+        sctx.rotate(m.rot);
+        sctx.fillStyle = `rgba(74, 86, 94, ${m.alpha})`;
+        sctx.beginPath();
+        sctx.ellipse(0, 0, m.rx, m.ry, 0, 0, Math.PI * 2);
+        sctx.fill();
+        sctx.restore();
+      }
+
+      const craters = [
+        { x: -0.35, y: 0.12, rad: 0.11 },
+        { x: 0.08, y: -0.38, rad: 0.09 },
+        { x: 0.32, y: -0.05, rad: 0.12 },
+        { x: -0.15, y: 0.42, rad: 0.08 },
+        { x: 0.16, y: 0.34, rad: 0.1 },
+        { x: -0.45, y: -0.28, rad: 0.07 },
+        { x: 0.42, y: 0.32, rad: 0.075 },
+        { x: 0.02, y: 0.04, rad: 0.065 }
+      ];
+
+      for (const c of craters) {
+        const px = cx + c.x * r;
+        const py = cy + c.y * r;
+        const cr = Math.max(1.5, c.rad * r);
+
+        sctx.fillStyle = 'rgba(65, 76, 84, 0.32)';
+        sctx.beginPath();
+        sctx.arc(px, py, cr, 0, Math.PI * 2);
+        sctx.fill();
+
+        sctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        sctx.lineWidth = 1;
+        sctx.beginPath();
+        sctx.arc(px - cr * 0.15, py - cr * 0.15, cr * 0.9, Math.PI * 0.9, Math.PI * 1.85);
+        sctx.stroke();
+      }
+
+      const isWaxing = phase < 0.5;
+      const illumFraction = isWaxing ? phase * 2 : (1 - phase) * 2;
+      const cosPhase = Math.cos(illumFraction * Math.PI);
+
+      sctx.globalCompositeOperation = 'destination-in';
+      sctx.fillStyle = '#ffffff';
+      sctx.beginPath();
+      if (isWaxing) {
+        sctx.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2, false);
+        sctx.ellipse(cx, cy, Math.max(0.5, Math.abs(cosPhase) * r), r, 0, Math.PI / 2, -Math.PI / 2, cosPhase < 0);
+      } else {
+        sctx.arc(cx, cy, r, Math.PI / 2, -Math.PI / 2, false);
+        sctx.ellipse(cx, cy, Math.max(0.5, Math.abs(cosPhase) * r), r, 0, -Math.PI / 2, Math.PI / 2, cosPhase < 0);
+      }
+      sctx.closePath();
+      sctx.fill();
+      sctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.clip();
+      const earthshineGrad = ctx.createRadialGradient(cx, cy, r * 0.2, cx, cy, r);
+      earthshineGrad.addColorStop(0, 'rgba(34, 48, 56, 0.55)');
+      earthshineGrad.addColorStop(1, 'rgba(10, 15, 20, 0.85)');
+      ctx.fillStyle = earthshineGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.drawImage(surfaceCanvas, 0, 0);
+
+      const limbGrad = ctx.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
+      limbGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      limbGrad.addColorStop(1, 'rgba(0, 0, 0, 0.42)');
+      ctx.fillStyle = limbGrad;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    function updateMoonPhase() {
+      const now = new Date();
+      const { phase, label } = getLunarPhaseInfo(now);
+      const { azimuthDeg, altitudeDeg } = computeMoonHorizontalCoords(
+        now,
+        observerCoords.lat,
+        observerCoords.lon
+      );
+      const labelEl = document.getElementById('moon-phase-label');
+      const azEl = document.getElementById('moon-azimuth-label');
+      const altEl = document.getElementById('moon-altitude-label');
+      if (labelEl) labelEl.textContent = label;
+      if (azEl) azEl.textContent = formatDegArcmin(azimuthDeg);
+      if (altEl) altEl.textContent = formatDegArcmin(altitudeDeg);
+      renderRealisticMoon(phase);
+    }
+
+    function tickClock() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      const clk = document.getElementById('clock-readout');
+      if (clk) clk.textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    document.addEventListener('click', e => {
+      const modal = document.getElementById('entry-modal');
+      if (modal && e.target === modal) closeEntryModal();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeEntryModal();
+    });
+
+    window.addEventListener('resize', initRain);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initRain();
+      renderRain();
+      buildSections();
+      refreshSystemStatuses();
+      setInterval(refreshSystemStatuses, 60000);
+      applyWidgetOptions();
+      updateMoonPhase();
+      ensureIpObserverCoords();
+      setInterval(updateMoonPhase, 60000);
+      tickClock();
+      setInterval(tickClock, 1000);
+      loadBlogPostsFromRepo();
+      loadGitHubRepositories();
+      syncAlqixirOwnTweets(false);
+      renderSongWidget(readSavedLatestMusic(), false);
+      updateLastFmTrack();
+      setInterval(updateLastFmTrack, 30000);
+      updateDiscordPresence();
+      setInterval(updateDiscordPresence, 30000);
+    });
+  </script>
+</body>
+</html>
