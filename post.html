@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post — alqix' space</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Match alqix' space night sky, charcoal panels, and 1px mint/cyan borders */
+    :root {
+      --bg-night: #040708;
+      --bg-panel: rgba(6, 10, 12, 0.92);
+      --bg-panel-solid: #070c0e;
+      --border-frame: #2c413e;
+      --border-bright: #48b89f;
+      --mint: #4df2c3;
+      --cyan: #57e5ca;
+      --text-primary: #c4d6d1;
+      --text-dim: #738c86;
+      --moon-amber: #ffd86b;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 12px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-night);
+      color: var(--text-primary);
+      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      overflow-x: hidden;
+      position: relative;
+      image-rendering: pixelated;
+    }
+
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .font-pixel-title {
+      font-family: 'Press Start 2P', 'Silkscreen', monospace;
+    }
+
+    .font-silk {
+      font-family: 'Silkscreen', 'Press Start 2P', monospace;
+    }
+
+    .font-mono-tight {
+      font-family: 'JetBrains Mono', 'Pixelify Sans', monospace;
+    }
+
+    .alqix-top-banner {
+      position: relative;
+      display: inline-block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(28px, 5.2vw, 46px);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #1c6b5d;
+      text-shadow:
+        -1px -1px 0 #7af7dc,
+         1px -1px 0 #7af7dc,
+        -1px  1px 0 #7af7dc,
+         1px  1px 0 #7af7dc,
+         0px -1px 0 #7af7dc,
+         0px  1px 0 #7af7dc,
+        -1px  0px 0 #7af7dc,
+         1px  0px 0 #7af7dc,
+        -3px -3px 0 #0a1f1b,
+         3px -3px 0 #0a1f1b,
+        -3px  3px 0 #0a1f1b,
+         3px  3px 0 #0a1f1b,
+         0px  4px 0 #061411,
+         0px  0px 18px rgba(122, 247, 220, 0.35);
+      animation: crtTvFlicker 4.8s steps(1, end) infinite;
+    }
+
+    .alqix-top-banner::after {
+      content: "";
+      position: absolute;
+      inset: -4px -8px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(4, 7, 8, 0.16) 0px,
+        rgba(4, 7, 8, 0.16) 2px,
+        transparent 2px,
+        transparent 5px
+      );
+      animation: crtScanRoll 7s linear infinite;
+    }
+
+    @keyframes crtTvFlicker {
+      0%, 100% {
+        opacity: 0.99;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+           0px -1px 0 #7af7dc,
+           0px  1px 0 #7af7dc,
+          -1px  0px 0 #7af7dc,
+           1px  0px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411,
+           0px  0px 18px rgba(122, 247, 220, 0.35);
+      }
+      14% {
+        opacity: 0.94;
+      }
+      15% {
+        opacity: 0.82;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411,
+           0px  0px 14px rgba(122, 247, 220, 0.24);
+      }
+      16% {
+        opacity: 1;
+      }
+      47% {
+        opacity: 0.96;
+      }
+      48% {
+        opacity: 0.86;
+      }
+      49% {
+        opacity: 0.98;
+      }
+      81% {
+        opacity: 0.92;
+      }
+      82% {
+        opacity: 1;
+      }
+    }
+
+    .alqix-letter-i {
+      display: inline-block;
+      animation: brokenLedFlashI 2.1s steps(1, end) infinite;
+    }
+
+    @keyframes brokenLedFlashI {
+      0%, 100% {
+        opacity: 0.98;
+        text-shadow:
+          -1px -1px 0 #8af9e4,
+           1px -1px 0 #8af9e4,
+          -1px  1px 0 #8af9e4,
+           1px  1px 0 #8af9e4,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411,
+           0px  0px 14px rgba(138, 249, 228, 0.45);
+      }
+      18% {
+        opacity: 0.28;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      22% {
+        opacity: 0.96;
+      }
+      25% {
+        opacity: 0.22;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      29% {
+        opacity: 0.92;
+      }
+      58% {
+        opacity: 0.32;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      61% {
+        opacity: 0.96;
+      }
+      77% {
+        opacity: 0.26;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      80% {
+        opacity: 0.9;
+      }
+    }
+
+    @keyframes crtScanRoll {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 0 25px;
+      }
+    }
+
+    .alqix-letter-x {
+      display: inline-block;
+      transform: rotate(15deg);
+      transform-origin: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .alqix-top-banner,
+      .alqix-top-banner::after,
+      .alqix-letter-i {
+        animation: none;
+      }
+    }
+
+    .retro-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-frame);
+      box-shadow:
+        inset 0 0 0 1px rgba(77, 242, 195, 0.05),
+        0 4px 16px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+
+    .retro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--border-frame);
+      background: linear-gradient(90deg, rgba(24, 52, 47, 0.52), rgba(7, 12, 14, 0.92));
+    }
+
+    .retro-bar-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--mint);
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .indie-link {
+      color: var(--cyan);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .indie-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050809;
+      border-left: 1px solid #1e2f2d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23443f;
+      border: 1px solid #48b89f;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 mx-auto max-w-[820px] min-h-screen flex flex-col px-2 sm:px-3 pt-6 pb-8">
+    <header class="mt-2 mb-4 text-center select-none">
+      <a href="./" class="alqix-top-banner" title="Back to alqix' space">alq<span class="alqix-letter-i">i</span><span class="alqix-letter-x">x</span></a>
+      <div class="mt-2 font-silk text-[10px] text-[#738c86]">
+        <span>宇宙</span> • <span>BLOG LOG</span>
+      </div>
+    </header>
+
+    <div class="mb-2.5 flex items-center justify-between gap-2 text-[14px]">
+      <a
+        href="./#box-blog"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#070c0e] border border-[#2c413e] hover:border-[#48b89f] indie-link"
+      >
+        <span>&lt;--</span>
+        <span>Back to alqix' space</span>
+      </a>
+      <span id="post-file-badge" class="font-mono-tight text-[12px] text-[#738c86] truncate"></span>
+    </div>
+
+    <main class="flex-1 flex flex-col gap-3 min-w-0">
+      <article class="retro-box">
+        <div class="retro-bar">
+          <h1 id="post-bar-title" class="retro-bar-title truncate">
+            <svg class="w-5 h-5 text-[#ffd86b] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span id="post-heading-text" class="truncate">LOADING ENTRY...</span>
+          </h1>
+          <span id="post-date-badge" class="font-mono-tight text-[12px] text-[#ffd86b] shrink-0"></span>
+        </div>
+
+        <div id="post-body" class="p-3 sm:p-4 text-[15.5px] leading-[1.35] space-y-2.5">
+          <p class="text-[#738c86]">Loading markdown post...</p>
+        </div>
+      </article>
+
+      <nav aria-label="More blog entries" class="retro-box">
+        <div class="retro-bar">
+          <h2 class="font-silk text-[11px] text-[#57e5ca]">OTHER ENTRIES</h2>
+        </div>
+        <ul id="other-posts-list" class="p-2.5 space-y-1 text-[14.5px]">
+          <li class="text-[#738c86]">Checking archive...</li>
+        </ul>
+      </nav>
+    </main>
+
+    <footer class="mt-auto pt-5 text-center text-[13px] leading-tight text-[#6d8781]">
+      <div>(c) 2026 alqix. All Rights Reserved.</div>
+      <div>
+        <a href="mailto:me@alqix.com" class="indie-link">
+          me<span class="font-mono-tight text-[13.5px] text-[#7ae7cf]">@</span>alqix.com
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const BLOG_DIR = 'blog';
+    const MANIFEST_FILE = 'blog/index.json';
+
+    const rainCanvas = document.getElementById('rain-canvas');
+    const rainCtx = rainCanvas ? rainCanvas.getContext('2d') : null;
+    let drops = [];
+
+    function initRain() {
+      if (!rainCanvas) return;
+      rainCanvas.width = window.innerWidth;
+      rainCanvas.height = window.innerHeight;
+      const count = Math.max(28, Math.floor(window.innerWidth / 16));
+      drops = Array.from({ length: count }, (_, i) => ({
+        x: i * 16 + ((i * 13) % 14),
+        y: (i * 53) % Math.max(200, window.innerHeight),
+        size: 2 + (i % 3),
+        speed: 0.55 + ((i * 0.23) % 1.15),
+        swayPhase: (i * 0.7) % (Math.PI * 2),
+        swaySpeed: 0.012 + ((i % 7) * 0.0025),
+        swayAmp: 0.35 + ((i % 5) * 0.14),
+        alpha: 0.25 + ((i * 9) % 10) * 0.065
+      }));
+    }
+
+    function renderRain() {
+      if (rainCtx && rainCanvas) {
+        rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+        rainCtx.fillStyle = 'rgba(77, 242, 195, 0.04)';
+        for (let x = 0; x < rainCanvas.width; x += 44) {
+          for (let y = 0; y < rainCanvas.height; y += 44) {
+            rainCtx.fillRect(x, y, 2, 2);
+          }
+        }
+        for (const d of drops) {
+          d.swayPhase += d.swaySpeed;
+          const drawX = Math.round(d.x + Math.sin(d.swayPhase) * d.swayAmp * 18);
+          const drawY = Math.round(d.y);
+          const px = d.size;
+
+          rainCtx.fillStyle = `rgba(214, 245, 242, ${Math.min(0.95, d.alpha)})`;
+          rainCtx.fillRect(drawX, drawY, px, px);
+
+          if (px >= 4) {
+            rainCtx.fillStyle = `rgba(143, 232, 214, ${Math.min(0.75, d.alpha * 0.75)})`;
+            rainCtx.fillRect(drawX - 2, drawY + 1, 2, 2);
+            rainCtx.fillRect(drawX + px, drawY + 1, 2, 2);
+            rainCtx.fillRect(drawX + 1, drawY - 2, 2, 2);
+            rainCtx.fillRect(drawX + 1, drawY + px, 2, 2);
+          }
+
+          d.y += d.speed;
+          if (d.y > rainCanvas.height + 10) {
+            d.y = -10;
+            d.x = ((d.x + 37) % Math.max(100, rainCanvas.width));
+          }
+        }
+      }
+      requestAnimationFrame(renderRain);
+    }
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizePostFile(rawFile) {
+      const cleaned = String(rawFile || '')
+        .trim()
+        .replace(/^\/?blog\//i, '')
+        .replace(/^\/+/, '');
+      if (!cleaned || cleaned.includes('..') || !/\.md$/i.test(cleaned)) {
+        return '';
+      }
+      return cleaned;
+    }
+
+    function parseFrontmatterAndBody(rawMarkdown, fallbackFilename) {
+      let title = fallbackFilename.replace(/\.md$/i, '').replace(/[-_]+/g, ' ');
+      let date = '';
+      let body = String(rawMarkdown || '').replace(/\r\n/g, '\n');
+
+      const fmMatch = body.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
+      if (fmMatch) {
+        const frontmatter = fmMatch[1];
+        body = body.slice(fmMatch[0].length);
+
+        const tMatch = frontmatter.match(/^title:\s*(.+)$/mi);
+        const dMatch = frontmatter.match(/^date:\s*(.+)$/mi);
+        if (tMatch) title = tMatch[1].trim().replace(/^["']|["']$/g, '');
+        if (dMatch) date = dMatch[1].trim().replace(/^["']|["']$/g, '');
+      }
+
+      if (!fmMatch) {
+        const h1Match = body.match(/^#\s+(.+)$/m);
+        if (h1Match) {
+          title = h1Match[1].trim();
+        }
+      }
+
+      return { title, date, body };
+    }
+
+    function renderInlineMarkdown(text) {
+      let out = esc(text);
+      out = out.replace(/`([^`]+)`/g, (_, code) =>
+        `<code class="px-1 bg-[#05080a] border border-[#2c413e] text-[#4df2c3] font-mono-tight text-[13.5px]">${code}</code>`
+      );
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-[#e2f2ee] font-bold">$1</strong>');
+      out = out.replace(/\*([^*]+)\*/g, '<em class="text-[#b8d4cd] italic">$1</em>');
+      out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+        const safeUrl = url.trim();
+        const isSafe = /^(https?:\/\/|\/|\.\/|\.\.\/|#|mailto:)/i.test(safeUrl);
+        if (!isSafe) return label;
+        return `<a href="${esc(safeUrl)}" target="_blank" rel="noreferrer noopener" class="indie-link">${label}</a>`;
+      });
+      return out;
+    }
+
+    function markdownToHtml(markdownText) {
+      const lines = String(markdownText || '').replace(/\r\n/g, '\n').split('\n');
+      const htmlParts = [];
+      let inCodeBlock = false;
+      let codeLines = [];
+      let inList = false;
+
+      const flushList = () => {
+        if (inList) {
+          htmlParts.push('</ul>');
+          inList = false;
+        }
+      };
+
+      for (const line of lines) {
+        if (/^```/.test(line.trim())) {
+          flushList();
+          if (!inCodeBlock) {
+            inCodeBlock = true;
+            codeLines = [];
+          } else {
+            htmlParts.push(
+              `<pre class="p-2.5 bg-[#05080a] border border-[#2c413e] overflow-x-auto font-mono-tight text-[13px] text-[#c4d6d1] leading-[1.3]"><code>${esc(codeLines.join('\n'))}</code></pre>`
+            );
+            inCodeBlock = false;
+          }
+          continue;
+        }
+
+        if (inCodeBlock) {
+          codeLines.push(line);
+          continue;
+        }
+
+        const trimmed = line.trim();
+        if (!trimmed) {
+          flushList();
+          continue;
+        }
+
+        const h1 = trimmed.match(/^#\s+(.+)$/);
+        const h2 = trimmed.match(/^##\s+(.+)$/);
+        const h3 = trimmed.match(/^###\s+(.+)$/);
+        const quote = trimmed.match(/^>\s?(.*)$/);
+        const li = trimmed.match(/^[-*+]\s+(.+)$/);
+
+        if (h1) {
+          flushList();
+          htmlParts.push(`<div class="font-silk text-[13px] text-[#4df2c3] pt-1.5">${renderInlineMarkdown(h1[1])}</div>`);
+        } else if (h2) {
+          flushList();
+          htmlParts.push(`<div class="font-silk text-[11.5px] text-[#57e5ca] pt-1.5">${renderInlineMarkdown(h2[1])}</div>`);
+        } else if (h3) {
+          flushList();
+          htmlParts.push(`<div class="font-bold text-[#ffd86b] pt-1">${renderInlineMarkdown(h3[1])}</div>`);
+        } else if (quote) {
+          flushList();
+          htmlParts.push(
+            `<blockquote class="border-l-2 border-[#48b89f] pl-2.5 text-[#9bb5af] italic">${renderInlineMarkdown(quote[1])}</blockquote>`
+          );
+        } else if (li) {
+          if (!inList) {
+            htmlParts.push('<ul class="list-disc pl-5 space-y-1 text-[#c4d6d1]">');
+            inList = true;
+          }
+          htmlParts.push(`<li>${renderInlineMarkdown(li[1])}</li>`);
+        } else {
+          flushList();
+          htmlParts.push(`<p class="text-[#c4d6d1]">${renderInlineMarkdown(trimmed)}</p>`);
+        }
+      }
+
+      flushList();
+      if (inCodeBlock) {
+        htmlParts.push(
+          `<pre class="p-2.5 bg-[#05080a] border border-[#2c413e] overflow-x-auto font-mono-tight text-[13px] text-[#c4d6d1]"><code>${esc(codeLines.join('\n'))}</code></pre>`
+        );
+      }
+
+      return htmlParts.join('') || '<p class="text-[#738c86]">Empty markdown file.</p>';
+    }
+
+    async function loadManifestFiles() {
+      try {
+        const res = await fetch(`./${MANIFEST_FILE}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return [];
+        const data = await res.json();
+        if (!Array.isArray(data)) return [];
+        return data
+          .map(item => sanitizePostFile(typeof item === 'string' ? item : item?.file || item?.path || ''))
+          .filter(Boolean);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function renderOtherEntries(files, currentFile) {
+      const listEl = document.getElementById('other-posts-list');
+      if (!listEl) return;
+
+      const others = files.filter(f => f !== currentFile);
+      if (!others.length) {
+        listEl.innerHTML = `<li class="text-[#738c86]">No other entries in ${esc(BLOG_DIR)}/.</li>`;
+        return;
+      }
+
+      const items = [];
+      for (const file of others) {
+        let title = file.replace(/\.md$/i, '').replace(/[-_]+/g, ' ');
+        let date = '';
+        try {
+          const r = await fetch(`./${BLOG_DIR}/${encodeURIComponent(file)}?t=${Date.now()}`, { cache: 'no-store' });
+          if (r.ok) {
+            const parsed = parseFrontmatterAndBody(await r.text(), file);
+            title = parsed.title;
+            date = parsed.date;
+          }
+        } catch (_) {}
+        const href = `./post.html?post=${encodeURIComponent(file)}`;
+        items.push(`
+          <li>
+            <a href="${esc(href)}" class="indie-link">&gt;${esc(title)}</a>
+            ${date ? `<span class="text-[#9bb5af]"> — ${esc(date)}</span>` : ''}
+          </li>
+        `);
+      }
+
+      listEl.innerHTML = items.join('');
+    }
+
+    async function initPostPage() {
+      const params = new URLSearchParams(window.location.search);
+      const requestedFile = sanitizePostFile(params.get('post') || params.get('file') || '');
+      const manifestFiles = await loadManifestFiles();
+      const targetFile = requestedFile || manifestFiles[0] || '';
+
+      const headingEl = document.getElementById('post-heading-text');
+      const dateEl = document.getElementById('post-date-badge');
+      const fileBadgeEl = document.getElementById('post-file-badge');
+      const bodyEl = document.getElementById('post-body');
+
+      if (!targetFile) {
+        document.title = "Entry Not Found — alqix' space";
+        if (headingEl) headingEl.textContent = 'POST NOT FOUND';
+        if (bodyEl) {
+          bodyEl.innerHTML = `<p class="text-[#9bb5af]">No markdown post specified or found in <code class="text-[#4df2c3]">${esc(BLOG_DIR)}/</code>.</p>`;
+        }
+        await renderOtherEntries(manifestFiles, '');
+        return;
+      }
+
+      if (fileBadgeEl) {
+        fileBadgeEl.textContent = `${BLOG_DIR}/${targetFile}`;
+      }
+
+      try {
+        const res = await fetch(`./${BLOG_DIR}/${encodeURIComponent(targetFile)}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const rawMd = await res.text();
+        const parsed = parseFrontmatterAndBody(rawMd, targetFile);
+
+        document.title = `${parsed.title} — alqix' space`;
+        if (headingEl) headingEl.textContent = parsed.title;
+        if (dateEl) dateEl.textContent = parsed.date || '';
+        if (bodyEl) {
+          bodyEl.innerHTML = markdownToHtml(parsed.body);
+        }
+      } catch (err) {
+        document.title = "Error Loading Post — alqix' space";
+        if (headingEl) headingEl.textContent = 'LOAD ERROR';
+        if (bodyEl) {
+          bodyEl.innerHTML = `
+            <p class="text-[#ff5c6c]">
+              Could not load <code class="text-[#e2f2ee]">${esc(`${BLOG_DIR}/${targetFile}`)}</code> (${esc(err && err.message ? err.message : 'fetch error')}).
+            </p>
+          `;
+        }
+      }
+
+      await renderOtherEntries(manifestFiles, targetFile);
+    }
+
+    window.addEventListener('resize', initRain);
+    window.addEventListener('DOMContentLoaded', () => {
+      initRain();
+      renderRain();
+      initPostPage();
+    });
+  </script>
+</body>
+</html>

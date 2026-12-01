@@ -1650,13 +1650,13 @@
 
       blogEl.innerHTML = dynamicPosts
         .map(p => {
-          const encodedId = encodeURIComponent(p.id);
+          const postUrl = `./post.html?post=${encodeURIComponent(p.id)}`;
           const dateLabel = p.date ? ` — ${esc(p.date)}` : '';
           return `
             <li>
-              <button type="button" onclick="openPost('${encodedId}')" class="indie-link text-left">
+              <a href="${esc(postUrl)}" class="indie-link text-left">
                 &gt;${esc(p.title)}
-              </button>
+              </a>
               <span class="text-[#9bb5af]">${dateLabel}</span>
             </li>
           `;
@@ -1823,25 +1823,9 @@
 
     async function openPost(encodedId) {
       const id = decodeURIComponent(encodedId || '');
-      const post = dynamicPosts.find(p => p.id === id);
-      const modal = document.getElementById('entry-modal');
-      const heading = document.getElementById('modal-heading');
-      const content = document.getElementById('modal-content');
-      if (!modal || !heading || !content) return;
-
-      heading.textContent = post ? `BLOG // ${post.id}` : 'BLOG // NOT FOUND';
-      if (!post) {
-        content.innerHTML = `<p class="text-[#9bb5af]">Markdown post could not be found.</p>`;
-      } else {
-        content.innerHTML = `
-          <div class="font-silk text-[10px] text-[#4df2c3]">${esc(post.title)}</div>
-          ${post.date ? `<div class="text-[12.5px] text-[#738c86]">${esc(post.date)}</div>` : ''}
-          <div class="space-y-1.5 pt-1">${markdownToHtml(post.rawMarkdown)}</div>
-        `;
+      if (id) {
+        window.location.href = `./post.html?post=${encodeURIComponent(id)}`;
       }
-
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
     }
 
     function closeEntryModal() {
