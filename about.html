@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — alqix' space</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Match alqix' space night sky, charcoal panels, and 1px mint/cyan borders */
+    :root {
+      --bg-night: #040708;
+      --bg-panel: rgba(6, 10, 12, 0.92);
+      --bg-panel-solid: #070c0e;
+      --border-frame: #2c413e;
+      --border-bright: #48b89f;
+      --mint: #4df2c3;
+      --cyan: #57e5ca;
+      --text-primary: #c4d6d1;
+      --text-dim: #738c86;
+      --moon-amber: #ffd86b;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 12px;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-night);
+      color: var(--text-primary);
+      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      overflow-x: hidden;
+      position: relative;
+      image-rendering: pixelated;
+    }
+
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .font-pixel-title {
+      font-family: 'Press Start 2P', 'Silkscreen', monospace;
+    }
+
+    .font-silk {
+      font-family: 'Silkscreen', 'Press Start 2P', monospace;
+    }
+
+    .font-mono-tight {
+      font-family: 'JetBrains Mono', 'Pixelify Sans', monospace;
+    }
+
+    /* Chunky CRT header matching index.html and post.html */
+    .alqix-top-banner {
+      position: relative;
+      display: inline-block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(28px, 5.2vw, 46px);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #1c6b5d;
+      text-decoration: none;
+      text-shadow:
+        -1px -1px 0 #7af7dc,
+         1px -1px 0 #7af7dc,
+        -1px  1px 0 #7af7dc,
+         1px  1px 0 #7af7dc,
+         0px -1px 0 #7af7dc,
+         0px  1px 0 #7af7dc,
+        -1px  0px 0 #7af7dc,
+         1px  0px 0 #7af7dc,
+        -3px -3px 0 #0a1f1b,
+         3px -3px 0 #0a1f1b,
+        -3px  3px 0 #0a1f1b,
+         3px  3px 0 #0a1f1b,
+         0px  4px 0 #061411,
+         0px  0px 18px rgba(122, 247, 220, 0.35);
+      animation: crtTvFlicker 4.8s steps(1, end) infinite;
+    }
+
+    .alqix-top-banner::after {
+      content: "";
+      position: absolute;
+      inset: -4px -8px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(4, 7, 8, 0.16) 0px,
+        rgba(4, 7, 8, 0.16) 2px,
+        transparent 2px,
+        transparent 5px
+      );
+      animation: crtScanRoll 7s linear infinite;
+    }
+
+    @keyframes crtTvFlicker {
+      0%, 100% {
+        opacity: 0.99;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+           0px -1px 0 #7af7dc,
+           0px  1px 0 #7af7dc,
+          -1px  0px 0 #7af7dc,
+           1px  0px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411,
+           0px  0px 18px rgba(122, 247, 220, 0.35);
+      }
+      14% {
+        opacity: 0.94;
+      }
+      15% {
+        opacity: 0.82;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411,
+           0px  0px 14px rgba(122, 247, 220, 0.24);
+      }
+      16% {
+        opacity: 1;
+      }
+      47% {
+        opacity: 0.96;
+      }
+      48% {
+        opacity: 0.86;
+      }
+      49% {
+        opacity: 0.98;
+      }
+      81% {
+        opacity: 0.92;
+      }
+      82% {
+        opacity: 1;
+      }
+    }
+
+    .alqix-letter-i {
+      display: inline-block;
+      animation: brokenLedFlashI 2.1s steps(1, end) infinite;
+    }
+
+    @keyframes brokenLedFlashI {
+      0%, 100% {
+        opacity: 0.98;
+        text-shadow:
+          -1px -1px 0 #8af9e4,
+           1px -1px 0 #8af9e4,
+          -1px  1px 0 #8af9e4,
+           1px  1px 0 #8af9e4,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411,
+           0px  0px 14px rgba(138, 249, 228, 0.45);
+      }
+      18% {
+        opacity: 0.28;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      22% {
+        opacity: 0.96;
+      }
+      25% {
+        opacity: 0.22;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      29% {
+        opacity: 0.92;
+      }
+      58% {
+        opacity: 0.32;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      61% {
+        opacity: 0.96;
+      }
+      77% {
+        opacity: 0.26;
+        text-shadow:
+          -1px -1px 0 #7af7dc,
+           1px -1px 0 #7af7dc,
+          -1px  1px 0 #7af7dc,
+           1px  1px 0 #7af7dc,
+          -3px -3px 0 #0a1f1b,
+           3px -3px 0 #0a1f1b,
+          -3px  3px 0 #0a1f1b,
+           3px  3px 0 #0a1f1b,
+           0px  4px 0 #061411;
+      }
+      80% {
+        opacity: 0.9;
+      }
+    }
+
+    @keyframes crtScanRoll {
+      0% {
+        background-position: 0 0;
+      }
+      100% {
+        background-position: 0 25px;
+      }
+    }
+
+    .alqix-letter-x {
+      display: inline-block;
+      transform: rotate(15deg);
+      transform-origin: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .alqix-top-banner,
+      .alqix-top-banner::after,
+      .alqix-letter-i {
+        animation: none;
+      }
+    }
+
+    .retro-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-frame);
+      box-shadow:
+        inset 0 0 0 1px rgba(77, 242, 195, 0.05),
+        0 4px 16px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+
+    .retro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--border-frame);
+      background: linear-gradient(90deg, rgba(24, 52, 47, 0.52), rgba(7, 12, 14, 0.92));
+    }
+
+    .retro-bar-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--mint);
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .indie-link {
+      color: var(--cyan);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .indie-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050809;
+      border-left: 1px solid #1e2f2d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23443f;
+      border: 1px solid #48b89f;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-viewport night sky + falling pixel snow canvas -->
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+
+  <div class="relative z-10 mx-auto max-w-[820px] min-h-screen flex flex-col px-2 sm:px-3 pt-6 pb-8">
+    <!-- Top CRT header matching index.html & post.html -->
+    <header class="mt-2 mb-4 text-center select-none">
+      <a href="./" class="alqix-top-banner" title="Back to alqix' space">
+        alq<span class="alqix-letter-i">i</span><span class="alqix-letter-x">x</span>
+      </a>
+      <div class="mt-2 font-silk text-[10px] text-[#738c86]">
+        <span>宇宙</span> • <span>ABOUT ME</span>
+      </div>
+    </header>
+
+    <!-- Top navigation strip -->
+    <div class="mb-2.5 flex items-center justify-between gap-2 text-[14px]">
+      <a
+        href="./"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#070c0e] border border-[#2c413e] hover:border-[#48b89f] indie-link"
+      >
+        <span>&lt;--</span>
+        <span>Back to alqix' space</span>
+      </a>
+      <span class="font-mono-tight text-[12px] text-[#738c86] truncate">~/alqix/about.md</span>
+    </div>
+
+    <!-- Main content panels -->
+    <main class="flex-1 flex flex-col gap-3 min-w-0">
+      <!-- Primary bio card -->
+      <article class="retro-box">
+        <div class="retro-bar">
+          <h1 class="retro-bar-title truncate">
+            <svg class="w-5 h-5 text-[#ffd86b] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span>WHO IS ALQIX?</span>
+          </h1>
+          <span class="font-mono-tight text-[12px] text-[#4df2c3] shrink-0">@alqixir</span>
+        </div>
+
+        <div class="p-3 sm:p-4 text-[15.5px] leading-[1.35] space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-start gap-3 pb-2 border-b border-[#1b2b29]">
+            <img
+              src="https://unavatar.io/twitter/alqixir"
+              alt="@alqixir avatar"
+              onerror="this.onerror=null;this.src='https://placehold.co/72x72/0b1b1f/4df2c3?text=alqix';"
+              class="w-16 h-16 border border-[#48b89f] bg-[#0b1b1f] object-cover shrink-0"
+            />
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="font-silk text-[12px] text-[#e2f2ee]">
+                alqix <span class="text-[#57e5ca]">•</span> <span class="text-[#ffd86b]">developer &amp; tinkerer</span>
+              </div>
+              <p class="text-[#c4d6d1]">
+                Hey, I'm <span class="text-[#4df2c3] font-bold">alqix</span>. I build small web utilities, self-host Linux services, write personal notes, and keep a quiet corner of the small web running at <a href="https://alqix.com/" class="indie-link">alqix.com</a>.
+              </p>
+              <p class="text-[#9bb5af] text-[14.5px]">
+                This space leans into plain static files, terminal aesthetics, and low-bloat experiments rather than heavy frameworks.
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <h2 class="font-silk text-[11px] text-[#57e5ca]">WHAT I SPEND TIME ON</h2>
+            <ul class="list-disc pl-5 space-y-1 text-[#c4d6d1]">
+              <li><span class="text-[#e2f2ee] font-bold">Code &amp; CLI tools:</span> lightweight scripts, simple web interfaces, and small experiments.</li>
+              <li><span class="text-[#e2f2ee] font-bold">Linux &amp; self-hosting:</span> tinkering with servers, configs, uptime monitoring, and clean setups.</li>
+              <li><span class="text-[#e2f2ee] font-bold">Music &amp; guitar:</span> practicing guitar, keeping calm loops on while coding, and listening to Guns N' Roses.</li>
+              <li><span class="text-[#e2f2ee] font-bold">Outdoors &amp; nights:</span> cycling when weather allows and enjoying quiet night rain or snow.</li>
+            </ul>
+          </div>
+
+          <blockquote class="border-l-2 border-[#48b89f] pl-3 py-0.5 text-[#9bb5af] italic bg-[#05080a]/70">
+            "Small static pages, honest notes, and a calm night sky—no bloat, no rush."
+          </blockquote>
+        </div>
+      </article>
+
+      <!-- Links & Contact card -->
+      <section class="retro-box">
+        <div class="retro-bar">
+          <h2 class="font-silk text-[11px] text-[#57e5ca]">LINKS &amp; CONTACT</h2>
+        </div>
+        <div class="p-3 text-[14.5px] leading-[1.35] space-y-1.5">
+          <div><span class="text-[#8cb5ab]">GitHub:</span> <a href="https://github.com/alqix" target="_blank" rel="noreferrer noopener" class="indie-link">github.com/alqix</a></div>
+          <div><span class="text-[#8cb5ab]">Twitter / X:</span> <a href="https://twitter.com/alqixir" target="_blank" rel="noreferrer noopener" class="indie-link">@alqixir</a></div>
+          <div><span class="text-[#8cb5ab]">Last.fm:</span> <a href="https://www.last.fm/user/alqixir" target="_blank" rel="noreferrer noopener" class="indie-link">last.fm/user/alqixir</a></div>
+          <div><span class="text-[#8cb5ab]">Guestbook:</span> <a href="https://alqix.atabook.org/" target="_blank" rel="noreferrer noopener" class="indie-link">alqix.atabook.org</a></div>
+          <div><span class="text-[#8cb5ab]">Email:</span> <a href="mailto:me@alqix.com" class="indie-link">me<span class="font-mono-tight text-[13px] text-[#7ae7cf]">@</span>alqix.com</a></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="mt-auto pt-5 text-center text-[13px] leading-tight text-[#6d8781]">
+      <div>(c) 2026 alqix. All Rights Reserved.</div>
+      <div>
+        <a href="mailto:me@alqix.com" class="indie-link">
+          me<span class="font-mono-tight text-[13.5px] text-[#7ae7cf]">@</span>alqix.com
+        </a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const rainCanvas = document.getElementById('rain-canvas');
+    const rainCtx = rainCanvas ? rainCanvas.getContext('2d') : null;
+    let drops = [];
+
+    function initRain() {
+      if (!rainCanvas) return;
+      rainCanvas.width = window.innerWidth;
+      rainCanvas.height = window.innerHeight;
+      const count = Math.max(28, Math.floor(window.innerWidth / 16));
+      drops = Array.from({ length: count }, (_, i) => ({
+        x: i * 16 + ((i * 13) % 14),
+        y: (i * 53) % Math.max(200, window.innerHeight),
+        size: 2 + (i % 3),
+        speed: 0.55 + ((i * 0.23) % 1.15),
+        swayPhase: (i * 0.7) % (Math.PI * 2),
+        swaySpeed: 0.012 + ((i % 7) * 0.0025),
+        swayAmp: 0.35 + ((i % 5) * 0.14),
+        alpha: 0.25 + ((i * 9) % 10) * 0.065
+      }));
+    }
+
+    function renderRain() {
+      if (rainCtx && rainCanvas) {
+        rainCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+        rainCtx.fillStyle = 'rgba(77, 242, 195, 0.04)';
+        for (let x = 0; x < rainCanvas.width; x += 44) {
+          for (let y = 0; y < rainCanvas.height; y += 44) {
+            rainCtx.fillRect(x, y, 2, 2);
+          }
+        }
+        for (const d of drops) {
+          d.swayPhase += d.swaySpeed;
+          const drawX = Math.round(d.x + Math.sin(d.swayPhase) * d.swayAmp * 18);
+          const drawY = Math.round(d.y);
+          const px = d.size;
+
+          rainCtx.fillStyle = `rgba(214, 245, 242, ${Math.min(0.95, d.alpha)})`;
+          rainCtx.fillRect(drawX, drawY, px, px);
+
+          if (px >= 4) {
+            rainCtx.fillStyle = `rgba(143, 232, 214, ${Math.min(0.75, d.alpha * 0.75)})`;
+            rainCtx.fillRect(drawX - 2, drawY + 1, 2, 2);
+            rainCtx.fillRect(drawX + px, drawY + 1, 2, 2);
+            rainCtx.fillRect(drawX + 1, drawY - 2, 2, 2);
+            rainCtx.fillRect(drawX + 1, drawY + px, 2, 2);
+          }
+
+          d.y += d.speed;
+          if (d.y > rainCanvas.height + 10) {
+            d.y = -10;
+            d.x = ((d.x + 37) % Math.max(100, rainCanvas.width));
+          }
+        }
+      }
+      requestAnimationFrame(renderRain);
+    }
+
+    window.addEventListener('resize', initRain);
+    window.addEventListener('DOMContentLoaded', () => {
+      initRain();
+      renderRain();
+    });
+  </script>
+</body>
+</html>
