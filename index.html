@@ -1050,7 +1050,8 @@
       githubOwner: 'alqix',
       githubRepo: 'blog',
       githubBranch: 'main',
-      manifestFile: 'index.json'
+      manifestFile: 'index.json',
+      homepageLimit: 6
     };
 
     let dynamicPosts = [];
@@ -1664,6 +1665,39 @@
       renderBlogList();
     }
 
+    function parsePostTimestamp(dateStr) {
+      if (!dateStr) return null;
+      const parsed = Date.parse(dateStr);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function getHomepageBlogPosts() {
+      const limit = Number.isFinite(Number(BLOG_CONFIG.homepageLimit)) && Number(BLOG_CONFIG.homepageLimit) > 0
+        ? Math.floor(Number(BLOG_CONFIG.homepageLimit))
+        : 6;
+
+      // Preserve manifest/newest order if dates aren't parseable, or sort newest-first when valid timestamps exist
+      const indexed = dynamicPosts.map((post, idx) => ({
+        post,
+        idx,
+        ts: parsePostTimestamp(post.date)
+      }));
+
+      const hasTimestamps = indexed.some(item => item.ts !== null);
+      if (hasTimestamps) {
+        indexed.sort((a, b) => {
+          if (a.ts !== null && b.ts !== null && b.ts !== a.ts) {
+            return b.ts - a.ts;
+          }
+          if (a.ts !== null && b.ts === null) return -1;
+          if (a.ts === null && b.ts !== null) return 1;
+          return a.idx - b.idx;
+        });
+      }
+
+      return indexed.slice(0, limit).map(item => item.post);
+    }
+
     function renderBlogList() {
       const blogEl = document.getElementById('blog-entries');
       if (!blogEl) return;
@@ -1674,7 +1708,8 @@
         return;
       }
 
-      blogEl.innerHTML = dynamicPosts
+      const visiblePosts = getHomepageBlogPosts();
+      blogEl.innerHTML = visiblePosts
         .map(p => {
           const postUrl = `./post.html?post=${encodeURIComponent(p.id)}`;
           const dateLabel = p.date ? ` — ${esc(p.date)}` : '';
