@@ -1104,6 +1104,7 @@
       { label: 'Home', action: 'home' },
       { label: 'About me', action: 'about', url: 'about' },
       { label: 'Blog', action: 'blog' },
+      { label: 'Bookshelf', action: 'bookshelf', url: 'bookshelf.html' },
       { label: 'Discord', action: 'link', url: 'https://discord.com/' },
       { label: 'Telegram', action: 'link', url: 'https://t.me/senolurdunyine' },
       { label: 'Guestbook', action: 'guestbook', url: 'https://alqix.atabook.org/' },
@@ -1867,6 +1868,13 @@
         const aboutItem = STARS_ITEMS.find(item => item.action === 'about');
         if (aboutItem && aboutItem.url) {
           window.location.href = aboutItem.url;
+          return;
+        }
+      }
+      if (action === 'bookshelf') {
+        const bookshelfItem = STARS_ITEMS.find(item => item.action === 'bookshelf');
+        if (bookshelfItem && bookshelfItem.url) {
+          window.location.href = bookshelfItem.url;
           return;
         }
       }

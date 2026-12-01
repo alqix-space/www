@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookshelf — alqix' space</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Match alqix' space night sky, charcoal panels, and 1px mint/cyan borders */
+    :root {
+      --bg-night: #231912;
+      --bg-panel: rgba(6, 10, 12, 0.92);
+      --bg-panel-solid: #070c0e;
+      --border-frame: #2c413e;
+      --border-bright: #48b89f;
+      --mint: #4df2c3;
+      --cyan: #57e5ca;
+      --text-primary: #c4d6d1;
+      --text-dim: #738c86;
+      --moon-amber: #ffd86b;
+      --pink-accent: #ff77b7;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      -webkit-font-smoothing: none;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 12px;
+      overflow-y: scroll;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-night);
+      background-image:
+        radial-gradient(ellipse 72% 52% at 50% 18%, rgba(255, 214, 148, 0.24) 0%, rgba(214, 152, 86, 0.1) 48%, rgba(22, 15, 10, 0) 78%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 224, 178, 0.025) 0px,
+          rgba(255, 224, 178, 0.025) 2px,
+          rgba(0, 0, 0, 0.08) 2px,
+          rgba(0, 0, 0, 0.08) 6px,
+          transparent 6px,
+          transparent 96px
+        ),
+        linear-gradient(180deg, #2d2016 0%, #231912 45%, #18100b 100%);
+      background-size: 100% 100%, 100% 78%, 100% 100%;
+      background-position: 0 0, 0 0, 0 0;
+      background-repeat: no-repeat;
+      color: var(--text-primary);
+      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      overflow-x: hidden;
+      position: relative;
+      image-rendering: pixelated;
+    }
+
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .font-silk {
+      font-family: 'Silkscreen', 'Press Start 2P', monospace;
+    }
+
+    .font-mono-tight {
+      font-family: 'JetBrains Mono', 'Pixelify Sans', monospace;
+    }
+
+    /* Chunky CRT header matching index.html, about.html, post.html, and cartoons.html */
+    .alqix-top-banner {
+      position: relative;
+      display: inline-block;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(28px, 5.2vw, 46px);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #c88a4b;
+      text-decoration: none;
+      text-shadow:
+        -1px -1px 0 #f5dfb8,
+         1px -1px 0 #f5dfb8,
+        -1px  1px 0 #f5dfb8,
+         1px  1px 0 #f5dfb8,
+         0px -1px 0 #f5dfb8,
+         0px  1px 0 #f5dfb8,
+        -1px  0px 0 #f5dfb8,
+         1px  0px 0 #f5dfb8,
+        -3px -3px 0 #26160d,
+         3px -3px 0 #26160d,
+        -3px  3px 0 #26160d,
+         3px  3px 0 #26160d,
+         0px  4px 0 #140b06,
+         0px  0px 18px rgba(255, 216, 107, 0.32);
+      animation: crtTvFlicker 4.8s steps(1, end) infinite;
+    }
+
+    @keyframes crtTvFlicker {
+      0%, 100% {
+        opacity: 0.99;
+        text-shadow:
+          -1px -1px 0 #f5dfb8,
+           1px -1px 0 #f5dfb8,
+          -1px  1px 0 #f5dfb8,
+           1px  1px 0 #f5dfb8,
+           0px -1px 0 #f5dfb8,
+           0px  1px 0 #f5dfb8,
+          -1px  0px 0 #f5dfb8,
+           1px  0px 0 #f5dfb8,
+          -3px -3px 0 #26160d,
+           3px -3px 0 #26160d,
+          -3px  3px 0 #26160d,
+           3px  3px 0 #26160d,
+           0px  4px 0 #140b06,
+           0px  0px 18px rgba(255, 216, 107, 0.32);
+      }
+      14% { opacity: 0.94; }
+      15% { opacity: 0.82; }
+      16% { opacity: 1; }
+      47% { opacity: 0.96; }
+      48% { opacity: 0.86; }
+      49% { opacity: 0.98; }
+      81% { opacity: 0.92; }
+      82% { opacity: 1; }
+    }
+
+    .alqix-letter-i {
+      display: inline-block;
+      color: #ffd86b;
+      animation: brokenLedFlashI 2.1s steps(1, end) infinite;
+    }
+
+    @keyframes brokenLedFlashI {
+      0%, 100% {
+        opacity: 0.98;
+        text-shadow:
+          -1px -1px 0 #fff1c2,
+           1px -1px 0 #fff1c2,
+          -1px  1px 0 #fff1c2,
+           1px  1px 0 #fff1c2,
+          -3px -3px 0 #26160d,
+           3px -3px 0 #26160d,
+          -3px  3px 0 #26160d,
+           3px  3px 0 #26160d,
+           0px  4px 0 #140b06,
+           0px  0px 14px rgba(255, 216, 107, 0.45);
+      }
+      18% { opacity: 0.28; }
+      22% { opacity: 0.96; }
+      25% { opacity: 0.22; }
+      29% { opacity: 0.92; }
+      58% { opacity: 0.32; }
+      61% { opacity: 0.96; }
+      77% { opacity: 0.26; }
+      80% { opacity: 0.9; }
+    }
+
+    .alqix-letter-x {
+      display: inline-block;
+      transform: rotate(15deg);
+      transform-origin: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .alqix-top-banner,
+      .alqix-letter-i {
+        animation: none;
+      }
+    }
+
+    .retro-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-frame);
+      box-shadow:
+        inset 0 0 0 1px rgba(77, 242, 195, 0.05),
+        0 4px 16px rgba(0, 0, 0, 0.75);
+      position: relative;
+    }
+
+    .retro-box-active {
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-bright);
+      box-shadow:
+        inset 0 0 0 1px rgba(77, 242, 195, 0.12),
+        0 4px 16px rgba(0, 0, 0, 0.85);
+      position: relative;
+    }
+
+    .retro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-bottom: 1px solid var(--border-frame);
+      background: linear-gradient(90deg, rgba(24, 52, 47, 0.52), rgba(7, 12, 14, 0.92));
+    }
+
+    .retro-bar-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--mint);
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .indie-link {
+      color: var(--cyan);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .indie-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    .page-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background:
+        linear-gradient(180deg, rgba(61, 38, 25, 0.92) 0%, rgba(33, 20, 13, 0.96) 100%);
+      border: 1px solid #5e3e2b;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 224, 178, 0.14),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+        0 2px 6px rgba(0, 0, 0, 0.65);
+      color: #f3d9b1;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+      transition: transform 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .page-back-btn:hover,
+    .page-back-btn:focus-visible {
+      border-color: #ffd86b;
+      color: #fff3cf;
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 224, 178, 0.22),
+        0 3px 10px rgba(0, 0, 0, 0.8),
+        0 0 10px rgba(255, 216, 107, 0.18);
+      outline: none;
+    }
+
+    .page-back-btn:active {
+      transform: translateY(1px);
+      border-color: #ffd86b;
+      color: #ffd86b;
+    }
+
+    /* Realistic Dark Walnut Wooden Bookcase & Beveled Shelves */
+    .bookcase-frame {
+      position: relative;
+      background:
+        /* Subtle vertical walnut wood grain */
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 210, 165, 0.018) 0px,
+          rgba(255, 210, 165, 0.018) 2px,
+          rgba(0, 0, 0, 0.14) 2px,
+          rgba(0, 0, 0, 0.14) 7px,
+          transparent 7px,
+          transparent 15px
+        ),
+        linear-gradient(180deg, #160e0a 0%, #100a07 50%, #0b0705 100%);
+      border-top: 8px solid #2d1b12;
+      border-left: 9px solid #261710;
+      border-right: 9px solid #20120c;
+      border-bottom: 11px solid #190e09;
+      box-shadow:
+        inset 0 0 0 1px rgba(214, 166, 118, 0.14),
+        inset 0 12px 18px rgba(0, 0, 0, 0.92),
+        inset 8px 0 14px rgba(0, 0, 0, 0.82),
+        inset -8px 0 14px rgba(0, 0, 0, 0.82),
+        0 6px 16px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Outer cabinet molding highlight + corner brass brackets */
+    .bookcase-frame::before {
+      content: "";
+      position: absolute;
+      inset: -8px -9px -11px -9px;
+      border: 1px solid #452c1e;
+      pointer-events: none;
+    }
+
+    .bookcase-frame::after {
+      content: "";
+      position: absolute;
+      left: -9px;
+      right: -9px;
+      bottom: -11px;
+      height: 5px;
+      background: linear-gradient(180deg, #2b1910 0%, #120905 100%);
+      border-top: 1px solid #4a3021;
+      pointer-events: none;
+    }
+
+    .shelf-unit {
+      position: relative;
+      perspective: 700px;
+    }
+
+    .shelf-row-stage {
+      position: relative;
+      min-height: 132px;
+      padding: 12px 10px 0 10px;
+      display: flex;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 2.5px;
+      background:
+        /* Warm overhead cabinet light falloff */
+        radial-gradient(ellipse at 50% 0%, rgba(255, 206, 145, 0.13) 0%, rgba(0, 0, 0, 0) 68%),
+        /* Subtle vertical shelf divider shadows on far left & right */
+        linear-gradient(90deg, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0) 9%, rgba(0, 0, 0, 0) 91%, rgba(0, 0, 0, 0.68) 100%),
+        /* Deep interior recess shadow + floor contact bounce */
+        linear-gradient(180deg, rgba(0, 0, 0, 0.84) 0%, rgba(0, 0, 0, 0.24) 34%, rgba(0, 0, 0, 0.62) 100%);
+    }
+
+    /* Subtle shelf-pin / bracket notches at left and right ends of each shelf */
+    .shelf-row-stage::before,
+    .shelf-row-stage::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 5px;
+      height: 6px;
+      background: #4e3424;
+      border-top: 1px solid #754d36;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .shelf-row-stage::before {
+      left: 0;
+    }
+
+    .shelf-row-stage::after {
+      right: 0;
+    }
+
+    /* Realistic Thick Beveled Hardwood Shelf Plank with Top Deck & Front Lip */
+    .shelf-plank {
+      position: relative;
+      height: 12px;
+      margin: 0 -2px;
+      background:
+        /* Horizontal wood grain streaks */
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 214, 170, 0.045) 0px,
+          rgba(255, 214, 170, 0.045) 1px,
+          rgba(0, 0, 0, 0.2) 1px,
+          rgba(0, 0, 0, 0.2) 3px
+        ),
+        /* 3D perspective top ledge + front beveled edge */
+        linear-gradient(
+          180deg,
+          #754c33 0%,
+          #5c3b28 28%,
+          #472c1d 32%,
+          #331e13 68%,
+          #21120b 92%,
+          #130a06 100%
+        );
+      border-top: 1px solid #8f6043;
+      border-bottom: 1px solid #0d0704;
+      box-shadow:
+        inset 0 4px 6px rgba(0, 0, 0, 0.48),
+        0 8px 14px rgba(0, 0, 0, 0.94),
+        0 2px 4px rgba(0, 0, 0, 0.88);
+      z-index: 2;
+    }
+
+    /* Under-shelf cast shadow onto the compartment below */
+    .shelf-plank::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 13px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0) 100%);
+      pointer-events: none;
+    }
+    /* 3D perspective room floor spanning full width at the bottom of the page */
+    .bookshelf-3d-floor-wrap {
+      position: relative;
+      width: 100%;
+      margin-top: -76px;
+      padding-top: 0;
+      perspective: 720px;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .bookshelf-3d-floor {
+      position: relative;
+      width: 100%;
+      min-height: 118px;
+      height: 14vh;
+      transform-origin: top center;
+      transform: rotateX(34deg) translateZ(-8px);
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.72) 55%, rgba(0, 0, 0, 0) 100%);
+      background:
+        /* Receding wood floor planks */
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 214, 168, 0.045) 0px,
+          rgba(255, 214, 168, 0.045) 2px,
+          rgba(0, 0, 0, 0.36) 2px,
+          rgba(0, 0, 0, 0.36) 4px,
+          rgba(82, 51, 32, 0.16) 4px,
+          rgba(82, 51, 32, 0.16) 72px
+        ),
+        /* Warm lamp pool & receding floor shading */
+        radial-gradient(ellipse 68% 72% at 50% 18%, rgba(255, 206, 140, 0.16) 0%, rgba(0, 0, 0, 0.72) 88%),
+        linear-gradient(180deg, #2b190f 0%, #1c1009 55%, #120a06 100%);
+      border-top: 2px solid #593824;
+      box-shadow:
+        /* Strong contact shadow right under the bookcase base */
+        inset 0 20px 22px rgba(0, 0, 0, 0.88);
+      z-index: 1;
+    }
+
+    /* Realistic Cloth / Leather Hardcover Book Spine with 3D Volume */
+    .book-spine {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 2.5px 4px 2.5px;
+      border-top: 1px solid rgba(255, 245, 230, 0.28);
+      border-left: 1px solid rgba(255, 245, 230, 0.18);
+      border-right: 1px solid rgba(0, 0, 0, 0.78);
+      border-bottom: none;
+      transform-style: preserve-3d;
+      /* Realistic curved spine lighting + cloth/leather grain + contact shadow */
+      box-shadow:
+        inset 4px 0 5px rgba(255, 248, 235, 0.16),
+        inset -5px 0 7px rgba(0, 0, 0, 0.68),
+        inset 0 2px 2px rgba(255, 255, 255, 0.14),
+        -2px 0 4px rgba(0, 0, 0, 0.62),
+        3px 0 7px rgba(0, 0, 0, 0.82);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+      transform-origin: bottom center;
+    }
+
+    /* Subtle bookbinders cloth/leather texture overlay */
+    .book-spine::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.025) 0px,
+          rgba(255, 255, 255, 0.025) 1px,
+          rgba(0, 0, 0, 0.08) 1px,
+          rgba(0, 0, 0, 0.08) 2px
+        ),
+        linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.32) 0%,
+          rgba(255, 255, 255, 0.14) 26%,
+          rgba(255, 255, 255, 0.03) 55%,
+          rgba(0, 0, 0, 0.46) 100%
+        );
+      pointer-events: none;
+    }
+
+    /* Top paper page-block thickness peek + front board edge (3D perspective) */
+    .book-spine::after {
+      content: "";
+      position: absolute;
+      top: -4px;
+      left: 2px;
+      right: 1px;
+      height: 4px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(0, 0, 0, 0.25) 100%),
+        repeating-linear-gradient(
+          90deg,
+          #e3dac7 0px,
+          #e3dac7 1px,
+          #b3a790 1px,
+          #b3a790 2px
+        );
+      border-top: 1px solid #f2ead9;
+      border-right: 2px solid rgba(255, 232, 195, 0.28);
+      transform: skewX(-28deg);
+      transform-origin: bottom left;
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .book-spine:hover,
+    .book-spine:focus-visible {
+      transform: translateY(-10px) rotateY(-12deg) scale(1.04) !important;
+      filter: brightness(1.1);
+      box-shadow:
+        inset 4px 0 6px rgba(255, 248, 235, 0.22),
+        inset -5px 0 7px rgba(0, 0, 0, 0.7),
+        5px 10px 18px rgba(0, 0, 0, 0.95),
+        0 0 12px rgba(255, 216, 107, 0.26);
+      z-index: 6;
+      outline: none;
+    }
+
+    .book-spine.is-selected {
+      transform: translateY(-12px) rotateY(-14deg) scale(1.04) !important;
+      box-shadow:
+        inset 4px 0 7px rgba(255, 216, 107, 0.3),
+        inset -5px 0 7px rgba(0, 0, 0, 0.7),
+        5px 12px 20px rgba(0, 0, 0, 0.96),
+        0 0 14px rgba(255, 216, 107, 0.42);
+      z-index: 7;
+    }
+
+    /* Embossed foil spine rib / band */
+    .book-spine-band {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 3px;
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.65);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      flex-shrink: 0;
+    }
+
+    .book-spine-title {
+      position: relative;
+      z-index: 1;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      max-height: 76px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: 'Pixelify Sans', 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 9.5px;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      text-shadow:
+        0 1px 0 rgba(0, 0, 0, 0.92),
+        0 -1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .book-spine-status {
+      position: relative;
+      z-index: 1;
+      font-family: 'Silkscreen', monospace;
+      font-size: 6.5px;
+      line-height: 1;
+      padding: 1px 2px;
+      background: rgba(12, 8, 6, 0.72);
+      border: 1px solid rgba(255, 232, 195, 0.22);
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
+      flex-shrink: 0;
+    }
+
+    /* Decorative brass & warm lantern bookend */
+    .shelf-bookend {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 3px;
+      margin-left: auto;
+      filter: drop-shadow(-2px 3px 4px rgba(0, 0, 0, 0.85));
+      pointer-events: none;
+    }
+
+    /* Empty placeholder slot keeping neighboring book positions fixed while a book is inspected */
+    .book-slot-placeholder {
+      display: inline-block;
+      flex-shrink: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.14) 100%);
+      border-bottom: 1px solid rgba(255, 224, 175, 0.08);
+    }
+
+    /* First-Person RPG Book Inspection Stage */
+    #book-modal {
+      perspective: 1100px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 214, 150, 0.08) 0%, rgba(4, 7, 8, 0.88) 62%, rgba(0, 0, 0, 0.94) 100%);
+      backdrop-filter: blur(2px);
+      opacity: 1;
+      transition: opacity 0.24s ease;
+    }
+
+    #book-modal.is-open {
+      opacity: 1;
+    }
+
+    .rpg-inspect-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      perspective: 1200px;
+    }
+
+    .rpg-book-flight {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-style: preserve-3d;
+      transform:
+        translate3d(var(--from-x, 0px), var(--from-y, 70px), 0px)
+        scale(var(--from-scale, 0.35))
+        rotateY(var(--from-rot-y, -28deg))
+        rotateX(var(--from-rot-x, 8deg));
+      opacity: 1;
+      transition:
+        transform 0.44s cubic-bezier(0.18, 0.92, 0.24, 1),
+        opacity 0.28s ease;
+      will-change: transform, opacity;
+    }
+
+    #book-modal.is-inspecting .rpg-book-flight {
+      transform: translate3d(0px, 0px, 0px) scale(1) rotateY(0deg) rotateX(0deg);
+      opacity: 1;
+    }
+
+    #book-modal.is-returning .rpg-book-flight {
+      transform:
+        translate3d(var(--from-x, 0px), var(--from-y, 70px), 0px)
+        scale(var(--from-scale, 0.35))
+        rotateY(var(--from-rot-y, -28deg))
+        rotateX(var(--from-rot-x, 8deg));
+      opacity: 0.15;
+      transition:
+        transform 0.32s cubic-bezier(0.45, 0.05, 0.65, 0.95),
+        opacity 0.24s ease;
+    }
+
+    .rpg-physical-book {
+      position: relative;
+      width: min(330px, 84vw);
+      min-height: 430px;
+      max-height: 64vh;
+      transform-style: preserve-3d;
+      transform: rotateY(var(--tilt-y, -6deg)) rotateX(var(--tilt-x, 3deg));
+      transition: transform 0.14s ease-out;
+      box-shadow:
+        -10px 14px 0px rgba(0, 0, 0, 0.55),
+        -18px 26px 38px rgba(0, 0, 0, 0.92),
+        0 0 28px rgba(255, 216, 107, 0.14);
+    }
+
+    /* Thick stacked paper pages edge on the right side of the closed hardcover */
+    .rpg-book-pages-edge {
+      position: absolute;
+      top: 5px;
+      right: -11px;
+      bottom: 5px;
+      width: 11px;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          #eadfc8 0px,
+          #eadfc8 2px,
+          #b8aa8e 2px,
+          #b8aa8e 3px
+        );
+      border-top: 1px solid #f7efe0;
+      border-right: 1px solid #7d7057;
+      border-bottom: 1px solid #695d47;
+      box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    /* Left spine binding crease & embossed ribs */
+    .rpg-book-spine-crease {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 24px;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(255, 240, 210, 0.22) 0%,
+          rgba(0, 0, 0, 0.42) 48%,
+          rgba(255, 235, 195, 0.12) 72%,
+          rgba(0, 0, 0, 0.52) 100%
+        );
+      border-right: 1px solid rgba(0, 0, 0, 0.65);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .rpg-cover-surface {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 430px;
+      max-height: 64vh;
+      overflow-y: auto;
+      padding: 20px 20px 20px 34px;
+      border: 2px solid rgba(255, 224, 168, 0.34);
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.65),
+        inset 0 0 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .rpg-open-pages {
+      position: relative;
+      width: min(580px, 94vw);
+      min-height: 380px;
+      max-height: 64vh;
+      overflow-y: auto;
+      padding: 0;
+      background: transparent;
+      color: #1c1712;
+      border: none;
+      transform-style: preserve-3d;
+      perspective: 1400px;
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.94);
+    }
+
+    .rpg-book-spread-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 380px;
+      transform-style: preserve-3d;
+    }
+
+    /* Center binding gutter / spine crease */
+    .rpg-book-spread-grid::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 18px;
+      transform: translateX(-50%);
+      background:
+        linear-gradient(
+          90deg,
+          rgba(54, 38, 22, 0.04) 0%,
+          rgba(42, 28, 15, 0.34) 44%,
+          rgba(22, 14, 7, 0.62) 50%,
+          rgba(42, 28, 15, 0.34) 56%,
+          rgba(54, 38, 22, 0.04) 100%
+        );
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .rpg-page-leaf {
+      position: relative;
+      padding: 18px 20px;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rpg-page-leaf--left {
+      transform-origin: right center;
+      background:
+        /* Subtle horizontal paper line grain */
+        repeating-linear-gradient(
+          0deg,
+          rgba(122, 96, 64, 0.035) 0px,
+          rgba(122, 96, 64, 0.035) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        /* Top paper edge thickness */
+        linear-gradient(180deg, #dfd2b6 0px, #efe6d3 6px, transparent 6px),
+        /* Left outer page thickness & gentle curvature shadow into spine */
+        linear-gradient(
+          90deg,
+          #c4b596 0px,
+          #e8dec8 5px,
+          #f6efe2 16px,
+          #efe6d3 76%,
+          #d4c4a5 100%
+        );
+      border-top: 2px solid #695238;
+      border-bottom: 6px solid #c9b99a;
+      border-left: 3px solid #7d6447;
+      box-shadow:
+        inset -14px 0 20px rgba(58, 40, 22, 0.24),
+        0 2px 0 #695238;
+    }
+
+    .rpg-page-leaf--right {
+      transform-origin: left center;
+      background:
+        /* Subtle horizontal paper line grain */
+        repeating-linear-gradient(
+          0deg,
+          rgba(122, 96, 64, 0.035) 0px,
+          rgba(122, 96, 64, 0.035) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        /* Top paper edge thickness */
+        linear-gradient(180deg, #dfd2b6 0px, #efe6d3 6px, transparent 6px),
+        /* Curvature shadow from spine & right outer page thickness */
+        linear-gradient(
+          90deg,
+          #d4c4a5 0%,
+          #efe6d3 24%,
+          #f6efe2 calc(100% - 16px),
+          #e8dec8 calc(100% - 5px),
+          #c4b596 100%
+        );
+      border-top: 2px solid #695238;
+      border-bottom: 6px solid #c9b99a;
+      border-right: 3px solid #7d6447;
+      box-shadow:
+        inset 14px 0 20px rgba(58, 40, 22, 0.24),
+        0 2px 0 #695238;
+    }
+
+    .rpg-open-pages.is-opening .rpg-page-leaf--left {
+      animation: leftLeafSwingOpen 0.68s cubic-bezier(0.22, 0.78, 0.25, 1) both;
+    }
+
+    .rpg-open-pages.is-closing .rpg-page-leaf--left {
+      animation: leftLeafSwingClose 0.3s cubic-bezier(0.4, 0.05, 0.7, 0.25) both;
+    }
+
+    @keyframes leftLeafSwingOpen {
+      0% {
+        transform: rotateY(152deg) translateZ(6px);
+        filter: brightness(0.84);
+        opacity: 0.45;
+      }
+      55% {
+        filter: brightness(0.96);
+        opacity: 0.92;
+      }
+      100% {
+        transform: rotateY(0deg) translateZ(0px);
+        filter: brightness(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes leftLeafSwingClose {
+      0% {
+        transform: rotateY(0deg) translateZ(0px);
+        filter: brightness(1);
+        opacity: 1;
+      }
+      100% {
+        transform: rotateY(152deg) translateZ(6px);
+        filter: brightness(0.82);
+        opacity: 0.25;
+      }
+    }
+
+    @media (max-width: 639px) {
+      .rpg-book-spread-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .rpg-book-spread-grid::before {
+        display: none;
+      }
+
+      .rpg-page-leaf--left {
+        border-right: 3px solid #7d6447;
+        border-bottom: 1px dashed rgba(92, 68, 40, 0.35);
+      }
+
+      .rpg-page-leaf--right {
+        border-top: none;
+        border-left: 3px solid #7d6447;
+      }
+    }
+
+    .rpg-open-pages code {
+      background: rgba(28, 23, 18, 0.1) !important;
+      border-color: rgba(28, 23, 18, 0.25) !important;
+      color: #123b2f !important;
+    }
+
+    .rpg-open-pages pre {
+      background: #141918 !important;
+      border-color: #364743 !important;
+      color: #d6e9e4 !important;
+    }
+
+    .rpg-open-pages blockquote {
+      border-left-color: #6b4c2d !important;
+      color: #463727 !important;
+    }
+
+    .rpg-hud-bar {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 9.5px;
+    }
+
+    .rpg-hud-btn {
+      padding: 5px 10px;
+      background: rgba(7, 12, 14, 0.94);
+      border: 1px solid #48b89f;
+      color: #4df2c3;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .rpg-hud-btn:hover {
+      background: rgba(77, 242, 195, 0.16);
+      color: #ffffff;
+    }
+
+    .rpg-hud-btn.is-primary {
+      border-color: #ffd86b;
+      color: #ffd86b;
+    }
+
+    .rpg-hud-btn.is-primary:hover {
+      background: rgba(255, 216, 107, 0.16);
+      color: #fff6cf;
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050809;
+      border-left: 1px solid #1e2f2d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23443f;
+      border: 1px solid #48b89f;
+    }
+  </style>
+</head>
+<body>
+  <div class="relative z-10 mx-auto max-w-[820px] flex flex-col px-2 sm:px-3 pt-6 pb-0">
+    <!-- Top CRT header matching index.html, about.html, post.html, and cartoons.html -->
+    <header class="mt-2 mb-5 text-center select-none">
+      <a href="./" class="alqix-top-banner" title="Back to alqix' space">
+        alq<span class="alqix-letter-i">i</span><span class="alqix-letter-x">x</span>
+      </a>
+      <div class="mt-2 font-silk text-[10px] text-[#c7a77c]">
+        <span>宇宙</span> • <span>VISUALIZED BOOKSHELF</span>
+      </div>
+    </header>
+
+    <!-- Top navigation & shelf telemetry bar -->
+    <div class="mb-2.5 max-w-[660px] w-full mx-auto flex flex-wrap items-center justify-between gap-2 text-[14px]">
+      <a
+        href="./"
+        class="page-back-btn"
+      >
+        <span class="text-[#ffd86b]">&lt;--</span>
+        <span>Back to alqix' space</span>
+      </a>
+      <div class="flex items-center gap-3 font-mono-tight text-[12px] text-[#c7a77c]">
+        <span id="books-count-badge" class="text-[#f3d9b1]">0 books</span>
+        <span>alqix/bookshelf</span>
+      </div>
+    </div>
+
+    <main class="flex-1 flex flex-col gap-3 min-w-0">
+      <!-- Visualized Bookcase -->
+      <div class="max-w-[660px] w-full mx-auto">
+        <div id="bookcase-container" aria-label="Visualized Bookshelf" class="bookcase-frame w-full">
+          <div class="p-4 text-[#738c86] text-[14.5px]">
+            Loading <span class="text-[#57e5ca]">index.json</span> from <span class="text-[#4df2c3]">alqix/bookshelf</span>...
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Full-width 3D floor filling the bottom of the page -->
+  <div class="bookshelf-3d-floor-wrap" style="z-index: 1;" aria-hidden="true">
+    <div class="bookshelf-3d-floor"></div>
+  </div>
+
+  <!-- First-Person RPG Book Inspection Overlay -->
+  <div
+    id="book-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-book-title"
+  >
+    <div id="rpg-inspect-stage" class="rpg-inspect-stage">
+      <div id="rpg-book-flight" class="rpg-book-flight">
+        <div id="rpg-book-body" class="w-full flex flex-col items-center">
+          <!-- Populated dynamically when picking up a book -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- GitHub Bookshelf Config ---
+    // Fetches `index.json` and each `<book_name>.md` from `alqix/bookshelf`
+    const BOOKSHELF_REPO = {
+      owner: 'alqix',
+      repo: 'bookshelf',
+      branch: 'main',
+      manifestFile: 'index.json'
+    };
+
+    // Curated rich leather, linen & cloth spine palettes for realistic bookcase depth
+    const SPINE_THEMES = [
+      { bg: 'linear-gradient(180deg, #4a1c1c 0%, #2d1010 100%)', text: '#f3d9b1', accent: '#d4a359' },
+      { bg: 'linear-gradient(180deg, #1b382c 0%, #10221a 100%)', text: '#e8dfc8', accent: '#c9a45c' },
+      { bg: 'linear-gradient(180deg, #1d2b42 0%, #111a29 100%)', text: '#e6dec8', accent: '#c7a76c' },
+      { bg: 'linear-gradient(180deg, #4d351d 0%, #2e1f10 100%)', text: '#f5e6cc', accent: '#dfb166' },
+      { bg: 'linear-gradient(180deg, #362238 0%, #201321 100%)', text: '#eddcc9', accent: '#cfa668' },
+      { bg: 'linear-gradient(180deg, #2d2926 0%, #1a1715 100%)', text: '#e5dccb', accent: '#bfa065' },
+      { bg: 'linear-gradient(180deg, #542a1b 0%, #33180f 100%)', text: '#f5e2c4', accent: '#d9a75c' }
+    ];
+
+    let shelfBooks = [];
+    let selectedBookId = '';
+    let pickedUpBookId = '';
+    let isBookPagesOpen = false;
+    let isAnimatingPages = false;
+    let pageAnimTimer = null;
+    let isClosingBook = false;
+    let closeModalTimer = null;
+    let openModalRaf = null;
+    let inspectionGeneration = 0;
+
+    function esc(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getBookshelfRawBaseUrl() {
+      const owner = encodeURIComponent(BOOKSHELF_REPO.owner || 'alqix');
+      const repo = encodeURIComponent(BOOKSHELF_REPO.repo || 'bookshelf');
+      const branch = encodeURIComponent(BOOKSHELF_REPO.branch || 'main');
+      return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}`;
+    }
+
+    function sanitizeBookMarkdownPath(rawEntry) {
+      let cleaned = String(rawEntry || '')
+        .trim()
+        .replace(/^\/+/, '')
+        .replace(/\\/g, '/');
+      if (!cleaned || cleaned.includes('..')) {
+        return '';
+      }
+      // Allow entries in index.json with or without `.md` extension (e.g. "dune" -> "dune.md")
+      if (!/\.md$/i.test(cleaned)) {
+        cleaned = `${cleaned}.md`;
+      }
+      return cleaned;
+    }
+
+    function formatBookTitleFromFilename(filePath) {
+      const base = String(filePath || '').split('/').pop() || 'book';
+      return base
+        .replace(/\.md$/i, '')
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\w/g, ch => ch.toUpperCase())
+        .trim() || 'Untitled Book';
+    }
+
+    function hashString(str) {
+      let hash = 0;
+      const input = String(str || '');
+      for (let i = 0; i < input.length; i++) {
+        hash = ((hash << 5) - hash + input.charCodeAt(i)) | 0;
+      }
+      return Math.abs(hash);
+    }
+
+    function parseBookMarkdown(rawMarkdown, filePath, manifestMeta = {}) {
+      const fallbackTitle = formatBookTitleFromFilename(filePath);
+      let meta = {
+        title: manifestMeta.title || fallbackTitle,
+        author: manifestMeta.author || '',
+        status: manifestMeta.status || '',
+        rating: manifestMeta.rating || '',
+        date: manifestMeta.date || '',
+        cover: manifestMeta.cover || '',
+        color: manifestMeta.color || '',
+        pages: manifestMeta.pages || ''
+      };
+
+      let body = String(rawMarkdown || '').replace(/\r\n/g, '\n');
+
+      // Parse YAML-like frontmatter block if present
+      const fmMatch = body.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
+      if (fmMatch) {
+        const frontmatter = fmMatch[1];
+        body = body.slice(fmMatch[0].length);
+
+        const readKey = key => {
+          const m = frontmatter.match(new RegExp(`^${key}:\\s*(.+)$`, 'mi'));
+          return m ? m[1].trim().replace(/^["']|["']$/g, '') : '';
+        };
+
+        meta.title = readKey('title') || meta.title;
+        meta.author = readKey('author') || meta.author;
+        meta.status = readKey('status') || meta.status;
+        meta.rating = readKey('rating') || meta.rating;
+        meta.date = readKey('date') || readKey('finished') || meta.date;
+        meta.cover = readKey('cover') || readKey('image') || meta.cover;
+        meta.color = readKey('color') || meta.color;
+        meta.pages = readKey('pages') || meta.pages;
+      }
+
+      // If no frontmatter title, check first `# Heading`
+      if (!fmMatch) {
+        const h1Match = body.match(/^#\s+(.+)$/m);
+        if (h1Match) {
+          meta.title = h1Match[1].trim();
+        }
+      }
+
+      // Also extract inline key-value bullets at top like `- Author: ...` if author wasn't set
+      if (!meta.author) {
+        const authorLine = body.match(/^(?:[-*]\s*)?author:\s*(.+)$/mi);
+        if (authorLine) meta.author = authorLine[1].trim();
+      }
+      if (!meta.status) {
+        const statusLine = body.match(/^(?:[-*]\s*)?status:\s*(.+)$/mi);
+        if (statusLine) meta.status = statusLine[1].trim();
+      }
+      if (!meta.rating) {
+        const ratingLine = body.match(/^(?:[-*]\s*)?rating:\s*(.+)$/mi);
+        if (ratingLine) meta.rating = ratingLine[1].trim();
+      }
+
+      return {
+        id: filePath,
+        filePath,
+        ...meta,
+        body
+      };
+    }
+
+    function renderInlineMarkdown(text) {
+      let out = esc(text);
+      out = out.replace(/`([^`]+)`/g, (_, code) =>
+        `<code class="px-1 bg-[#05080a] border border-[#2c413e] text-[#4df2c3] font-mono-tight text-[13.5px]">${code}</code>`
+      );
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-[#e2f2ee] font-bold">$1</strong>');
+      out = out.replace(/\*([^*]+)\*/g, '<em class="text-[#b8d4cd] italic">$1</em>');
+      out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
+        const safeUrl = url.trim();
+        const isSafe = /^(https?:\/\/|\/|\.\/|\.\.\/|#|mailto:)/i.test(safeUrl);
+        if (!isSafe) return label;
+        return `<a href="${esc(safeUrl)}" target="_blank" rel="noreferrer noopener" class="indie-link">${label}</a>`;
+      });
+      return out;
+    }
+
+    function markdownToHtml(markdownText) {
+      const lines = String(markdownText || '').replace(/\r\n/g, '\n').split('\n');
+      const htmlParts = [];
+      let inCodeBlock = false;
+      let codeLines = [];
+      let inList = false;
+
+      const flushList = () => {
+        if (inList) {
+          htmlParts.push('</ul>');
+          inList = false;
+        }
+      };
+
+      for (const line of lines) {
+        if (/^```/.test(line.trim())) {
+          flushList();
+          if (!inCodeBlock) {
+            inCodeBlock = true;
+            codeLines = [];
+          } else {
+            htmlParts.push(
+              `<pre class="p-2.5 bg-[#05080a] border border-[#2c413e] overflow-x-auto font-mono-tight text-[13px] text-[#c4d6d1] leading-[1.3]"><code>${esc(codeLines.join('\n'))}</code></pre>`
+            );
+            inCodeBlock = false;
+          }
+          continue;
+        }
+
+        if (inCodeBlock) {
+          codeLines.push(line);
+          continue;
+        }
+
+        const trimmed = line.trim();
+        if (!trimmed) {
+          flushList();
+          continue;
+        }
+
+        const h1 = trimmed.match(/^#\s+(.+)$/);
+        const h2 = trimmed.match(/^##\s+(.+)$/);
+        const h3 = trimmed.match(/^###\s+(.+)$/);
+        const quote = trimmed.match(/^>\s?(.*)$/);
+        const li = trimmed.match(/^[-*+]\s+(.+)$/);
+
+        if (h1) {
+          flushList();
+          htmlParts.push(`<div class="font-silk text-[13px] text-[#4df2c3] pt-1.5">${renderInlineMarkdown(h1[1])}</div>`);
+        } else if (h2) {
+          flushList();
+          htmlParts.push(`<div class="font-silk text-[11.5px] text-[#57e5ca] pt-1.5">${renderInlineMarkdown(h2[1])}</div>`);
+        } else if (h3) {
+          flushList();
+          htmlParts.push(`<div class="font-bold text-[#ffd86b] pt-1">${renderInlineMarkdown(h3[1])}</div>`);
+        } else if (quote) {
+          flushList();
+          htmlParts.push(
+            `<blockquote class="border-l-2 border-[#48b89f] pl-2.5 text-[#9bb5af] italic">${renderInlineMarkdown(quote[1])}</blockquote>`
+          );
+        } else if (li) {
+          if (!inList) {
+            htmlParts.push('<ul class="list-disc pl-5 space-y-1 text-[#c4d6d1]">');
+            inList = true;
+          }
+          htmlParts.push(`<li>${renderInlineMarkdown(li[1])}</li>`);
+        } else {
+          flushList();
+          htmlParts.push(`<p class="text-[#c4d6d1]">${renderInlineMarkdown(trimmed)}</p>`);
+        }
+      }
+
+      flushList();
+      if (inCodeBlock) {
+        htmlParts.push(
+          `<pre class="p-2.5 bg-[#05080a] border border-[#2c413e] overflow-x-auto font-mono-tight text-[13px] text-[#c4d6d1]"><code>${esc(codeLines.join('\n'))}</code></pre>`
+        );
+      }
+
+      return htmlParts.join('') || '<p class="text-[#738c86]">No notes written in this markdown file yet.</p>';
+    }
+
+    function normalizeBookStatusBadge(rawStatus) {
+      const s = String(rawStatus || '').trim().toLowerCase();
+      if (!s) return { code: 'BOOK', color: '#57e5ca', label: 'Shelved' };
+      if (s.includes('read') && !s.includes('to') && !s.includes('want') && !s.includes('unread')) {
+        if (s === 'reading' || s === 'currently reading' || s === 'in progress') {
+          return { code: 'READ', color: '#ffd86b', label: 'Reading' };
+        }
+        return { code: 'DONE', color: '#4df2c3', label: 'Finished' };
+      }
+      if (s.includes('finish') || s.includes('done') || s.includes('complete')) {
+        return { code: 'DONE', color: '#4df2c3', label: 'Finished' };
+      }
+      if (s.includes('progress') || s.includes('current')) {
+        return { code: 'READ', color: '#ffd86b', label: 'Reading' };
+      }
+      if (s.includes('queue') || s.includes('want') || s.includes('next') || s.includes('tbr')) {
+        return { code: 'QUE', color: '#57e5ca', label: 'In Queue' };
+      }
+      return { code: s.slice(0, 4).toUpperCase(), color: '#57e5ca', label: rawStatus };
+    }
+
+    function getBookSpineDimensions(book, idx) {
+      const seed = hashString(book.id || book.title || String(idx));
+      const pagesNum = parseInt(String(book.pages || '').replace(/[^\d]/g, ''), 10);
+      // Width scales subtly with page count if provided, otherwise deterministic 20px..27px
+      let width = 20 + (seed % 7);
+      if (Number.isFinite(pagesNum) && pagesNum > 0) {
+        width = Math.max(19, Math.min(31, Math.round(18 + pagesNum / 60)));
+      }
+      // Height varies between 94px and 112px for compact shelf silhouette
+      const height = 94 + ((seed >> 3) % 19);
+      const theme = SPINE_THEMES[seed % SPINE_THEMES.length];
+      // Subtle natural leaning angle (-2.2deg to +2.2deg) so books look gently settled on the shelf
+      const leanDeg = (((seed >> 7) % 9) - 4) * 0.55;
+      return { width, height, theme, leanDeg };
+    }
+
+    function previewBookOnHover(id) {
+      // Keep top-right telemetry static showing only the book count
+    }
+
+    function buildEmptyBookshelfHtml(noticeHtml = '') {
+      const BOOKS_PER_SHELF = 12;
+      const BASE_SHELF_FLOORS = 4;
+      const shelves = Array.from({ length: BASE_SHELF_FLOORS }, (_, shelfIdx) => {
+        const bookendHtml = shelfIdx === 0
+          ? `
+            <div class="shelf-bookend" aria-hidden="true">
+              <svg viewBox="0 0 28 44" class="w-4 h-7" shape-rendering="crispEdges">
+                <rect x="4" y="40" width="20" height="4" fill="#3a2518" />
+                <rect x="6" y="38" width="16" height="2" fill="#8f6b38" />
+                <rect x="9" y="15" width="10" height="23" fill="#23160f" />
+                <rect x="11" y="17" width="6" height="11" fill="#ffd86b" />
+                <rect x="12" y="19" width="4" height="7" fill="#fff2b2" />
+                <rect x="8" y="12" width="12" height="3" fill="#9e7840" />
+                <rect x="12" y="8" width="4" height="4" fill="#c99e56" />
+              </svg>
+            </div>
+          `
+          : '';
+
+        return `
+          <div class="shelf-unit">
+            <div class="shelf-row-stage">
+              ${bookendHtml}
+            </div>
+            <div class="shelf-plank"></div>
+          </div>
+        `;
+      });
+
+      return shelves.join('');
+    }
+
+    function renderVisualBookshelf(noticeHtml = '', isManifestError = false) {
+      const container = document.getElementById('bookcase-container');
+      const countBadge = document.getElementById('books-count-badge');
+      const repoLabel = `${BOOKSHELF_REPO.owner}/${BOOKSHELF_REPO.repo}`;
+
+      if (countBadge) {
+        if (isManifestError) {
+          countBadge.innerHTML = `<span class="text-[#ff5c5c] font-bold">ERROR</span>`;
+        } else {
+          countBadge.textContent = `${shelfBooks.length} ${shelfBooks.length === 1 ? 'book' : 'books'}`;
+        }
+      }
+
+      if (!shelfBooks.length) {
+        if (container) {
+          container.innerHTML = buildEmptyBookshelfHtml('');
+        }
+        return;
+      }
+
+      // Split books across shelves (up to 12 books per shelf row for clean readability)
+      const BOOKS_PER_SHELF = 12;
+      // Start with 4 shelf floors by default, and dynamically add more shelf floors
+      // if books exceed 4 * 12 = 48 books.
+      const BASE_SHELF_FLOORS = 4;
+      const neededFloors = Math.ceil(shelfBooks.length / BOOKS_PER_SHELF);
+      const totalFloors = Math.max(BASE_SHELF_FLOORS, neededFloors);
+      const shelves = [];
+      for (let floorIdx = 0; floorIdx < totalFloors; floorIdx++) {
+        const start = floorIdx * BOOKS_PER_SHELF;
+        shelves.push(shelfBooks.slice(start, start + BOOKS_PER_SHELF));
+      }
+
+      if (container) {
+        container.innerHTML = `${noticeHtml ? `<div class="px-3 py-2 border-b border-[#452c1e] bg-[#120b07]/90 text-[13px] text-[#e5be8d]">${noticeHtml}</div>` : ''}` + shelves
+          .map((rowBooks, shelfIdx) => {
+            const spinesHtml = rowBooks
+              .map((book, bIdx) => {
+                const globalIdx = shelfIdx * BOOKS_PER_SHELF + bIdx;
+                const { width, height, theme, leanDeg } = getBookSpineDimensions(book, globalIdx);
+                if (book.id === pickedUpBookId) {
+                  return `<span aria-hidden="true" style="width: ${width}px; height: ${height}px;" class="book-slot-placeholder"></span>`;
+                }
+                const statusInfo = normalizeBookStatusBadge(book.status);
+                const customBg = /^#[0-9a-f]{3,8}$/i.test(book.color || '')
+                  ? `background: ${book.color};`
+                  : `background: ${theme.bg};`;
+                const isSelected = selectedBookId === book.id ? 'is-selected' : '';
+                const tooltip = [book.title, book.author, book.rating].filter(Boolean).join(' • ');
+
+                return `
+                  <button
+                    type="button"
+                    data-book-id="${esc(book.id)}"
+                    onmouseenter="previewBookOnHover('${esc(book.id)}')"
+                    onfocus="previewBookOnHover('${esc(book.id)}')"
+                    title="${esc(tooltip)}"
+                    style="width: ${width}px; height: ${height}px; ${customBg} color: ${theme.text}; transform: rotate(${leanDeg.toFixed(2)}deg);"
+                    class="book-spine ${isSelected}"
+                  >
+                    <span class="book-spine-band" style="background: ${theme.accent};"></span>
+                    <span class="book-spine-title">${esc(book.title)}</span>
+                    <span class="book-spine-status" style="color: ${statusInfo.color};">${esc(statusInfo.code)}</span>
+                  </button>
+                `;
+              })
+              .join('');
+            // Add a small brass & amber lantern bookend on the first shelf
+            const bookendHtml = shelfIdx === 0
+              ? `
+                <div class="shelf-bookend" aria-hidden="true">
+                  <svg viewBox="0 0 28 44" class="w-4 h-7" shape-rendering="crispEdges">
+                    <rect x="4" y="40" width="20" height="4" fill="#3a2518" />
+                    <rect x="6" y="38" width="16" height="2" fill="#8f6b38" />
+                    <rect x="9" y="15" width="10" height="23" fill="#23160f" />
+                    <rect x="11" y="17" width="6" height="11" fill="#ffd86b" />
+                    <rect x="12" y="19" width="4" height="7" fill="#fff2b2" />
+                    <rect x="8" y="12" width="12" height="3" fill="#9e7840" />
+                    <rect x="12" y="8" width="4" height="4" fill="#c99e56" />
+                  </svg>
+                </div>
+              `
+              : '';
+
+            return `
+              <div class="shelf-unit">
+                <div class="shelf-row-stage">
+                  ${spinesHtml}
+                  ${bookendHtml}
+                </div>
+                <div class="shelf-plank"></div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    async function fetchBookshelfFromGitHub() {
+      const container = document.getElementById('bookcase-container');
+      const countBadge = document.getElementById('books-count-badge');
+      const repoLabel = `${BOOKSHELF_REPO.owner}/${BOOKSHELF_REPO.repo}`;
+      const manifestLabel = `${repoLabel}/${BOOKSHELF_REPO.manifestFile}`;
+
+      if (countBadge) countBadge.textContent = 'loading...';
+
+      try {
+        const rawBase = getBookshelfRawBaseUrl();
+        const manifestRes = await fetch(`${rawBase}/${BOOKSHELF_REPO.manifestFile}?t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+        if (!manifestRes.ok) {
+          throw new Error(`Failed to load ${BOOKSHELF_REPO.manifestFile} (HTTP ${manifestRes.status})`);
+        }
+
+        const manifestData = await manifestRes.json();
+        const rawList = Array.isArray(manifestData)
+          ? manifestData
+          : Array.isArray(manifestData?.books)
+            ? manifestData.books
+            : Array.isArray(manifestData?.items)
+              ? manifestData.items
+              : null;
+
+        if (!rawList) {
+          throw new Error(`${BOOKSHELF_REPO.manifestFile} must be a JSON array or contain a books array`);
+        }
+
+        const entries = rawList
+          .map(item => {
+            if (typeof item === 'string') {
+              const filePath = sanitizeBookMarkdownPath(item);
+              return filePath ? { filePath, meta: {} } : null;
+            }
+            if (item && typeof item === 'object') {
+              const filePath = sanitizeBookMarkdownPath(item.file || item.book || item.slug || item.name || item.path || '');
+              return filePath ? { filePath, meta: item } : null;
+            }
+            return null;
+          })
+          .filter(Boolean);
+
+        // Fetch each `<book_name>.md` file in parallel
+        const loadedBooks = await Promise.all(
+          entries.map(async ({ filePath, meta }) => {
+            const encodedPath = filePath.split('/').map(encodeURIComponent).join('/');
+            const fileUrl = `${rawBase}/${encodedPath}`;
+            try {
+              const res = await fetch(`${fileUrl}?t=${Date.now()}`, { cache: 'no-store' });
+              if (!res.ok) {
+                // Still place book on shelf using manifest metadata if .md isn't created yet
+                return parseBookMarkdown('', filePath, meta);
+              }
+              const mdText = await res.text();
+              return parseBookMarkdown(mdText, filePath, meta);
+            } catch (_) {
+              return parseBookMarkdown('', filePath, meta);
+            }
+          })
+        );
+
+        shelfBooks = loadedBooks;
+        renderVisualBookshelf();
+      } catch (err) {
+        shelfBooks = [];
+        renderVisualBookshelf('', true);
+      }
+    }
+
+    function getBookCoverStyle(book) {
+      const seed = hashString(book.id || book.title || '');
+      const theme = SPINE_THEMES[seed % SPINE_THEMES.length];
+      if (/^#[0-9a-f]{3,8}$/i.test(book.color || '')) {
+        return {
+          background: `radial-gradient(circle at 30% 20%, rgba(255,245,220,0.16), transparent 60%), linear-gradient(160deg, ${book.color} 0%, #120b08 100%)`,
+          text: theme.text,
+          accent: theme.accent
+        };
+      }
+      return {
+        background: `radial-gradient(circle at 30% 20%, rgba(255,245,220,0.14), transparent 60%), ${theme.bg}`,
+        text: theme.text,
+        accent: theme.accent
+      };
+    }
+
+    function renderInspectedBookContent(book, pageAnimMode = '') {
+      const bookBodyEl = document.getElementById('rpg-book-body');
+      if (!book || !bookBodyEl) return;
+
+      const statusInfo = normalizeBookStatusBadge(book.status);
+      const coverPalette = getBookCoverStyle(book);
+      const rawBase = getBookshelfRawBaseUrl();
+
+      if (isBookPagesOpen) {
+        const animClass = pageAnimMode === 'open'
+          ? 'is-opening'
+          : pageAnimMode === 'close'
+            ? 'is-closing'
+            : '';
+
+        const renderedHtml = markdownToHtml(book.body);
+        const halfSplit = Math.ceil(renderedHtml.length / 2);
+        let splitIdx = renderedHtml.indexOf('</p>', halfSplit);
+        if (splitIdx !== -1) {
+          splitIdx += 4;
+        } else {
+          splitIdx = renderedHtml.indexOf('</li>', halfSplit);
+          if (splitIdx !== -1) {
+            splitIdx += 5;
+          } else {
+            splitIdx = halfSplit;
+          }
+        }
+        const leftPageHtml = renderedHtml.slice(0, splitIdx).trim() || `<p class="text-[#241b12]">${esc(book.title)}</p>`;
+        const rightPageHtml = renderedHtml.slice(splitIdx).trim() || '<p class="text-[#5c4832] italic">End of notes.</p>';
+
+        bookBodyEl.innerHTML = `
+          <div
+            data-action="toggle-pages"
+            title="Click to close pages"
+            class="rpg-open-pages ${animClass} cursor-pointer"
+          >
+            <div class="rpg-book-spread-grid">
+              <div class="rpg-page-leaf rpg-page-leaf--left">
+                <div class="pb-2 mb-3 border-b border-[#8c775b]">
+                  <div class="font-silk text-[12px] text-[#241b12]">${esc(book.title)}</div>
+                  ${book.author ? `<div class="text-[13px] text-[#5c4832]">by ${esc(book.author)}</div>` : ''}
+                </div>
+                <div class="space-y-2.5 text-[14.5px] leading-[1.38] text-[#241b12]">
+                  ${leftPageHtml}
+                </div>
+              </div>
+
+              <div class="rpg-page-leaf rpg-page-leaf--right">
+                <div class="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-[#8c775b] font-mono-tight text-[11px] text-[#5c4832]">
+                  <span>${esc(statusInfo.label)}</span>
+                  <span>${book.rating ? `★ ${esc(book.rating)}` : (book.pages ? `${esc(book.pages)} pp.` : '')}</span>
+                </div>
+                <div class="space-y-2.5 text-[14.5px] leading-[1.38] text-[#241b12]">
+                  ${rightPageHtml}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      let coverArtHtml = '';
+      if (book.cover) {
+        const cleanCover = book.cover.trim().replace(/^\/+/, '');
+        const coverUrl = /^https?:\/\//i.test(cleanCover)
+          ? cleanCover
+          : `${rawBase}/${cleanCover.split('/').map(encodeURIComponent).join('/')}`;
+        const fallbackCover = `https://placehold.co/240x320/1a120d/ffd86b?text=${encodeURIComponent(book.title)}`;
+        coverArtHtml = `
+          <div class="my-3 mx-auto w-36 border-2 p-1 bg-black/45" style="border-color: ${coverPalette.accent};">
+            <img
+              src="${esc(coverUrl)}"
+              alt="${esc(book.title)} cover"
+              onerror="this.onerror=null;this.src='${esc(fallbackCover)}';"
+              class="w-full h-40 object-cover block"
+            />
+          </div>
+        `;
+      } else {
+        coverArtHtml = `
+          <div class="my-4 mx-auto w-28 py-2 border-y flex items-center justify-center font-silk text-[10px] tracking-widest" style="border-color: ${coverPalette.accent}; color: ${coverPalette.accent};">
+            ✦ FOLIO ✦
+          </div>
+        `;
+      }
+
+      bookBodyEl.innerHTML = `
+        <div
+          id="rpg-physical-book"
+          data-action="toggle-pages"
+          title="Click to open pages"
+          class="rpg-physical-book cursor-pointer"
+        >
+          <div class="rpg-book-spine-crease"></div>
+          <div class="rpg-book-pages-edge"></div>
+          <div
+            class="rpg-cover-surface flex flex-col justify-between"
+            style="background: ${coverPalette.background}; color: ${coverPalette.text};"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2 pb-2 border-b" style="border-color: ${coverPalette.accent}55;">
+                <span class="font-silk text-[8.5px] px-1.5 py-0.5 bg-black/45 border" style="border-color: ${coverPalette.accent}; color: ${statusInfo.color};">
+                  ${esc(statusInfo.label)}
+                </span>
+                ${book.rating ? `<span class="font-mono-tight text-[12px] font-bold" style="color: ${coverPalette.accent};">${esc(book.rating)}</span>` : ''}
+              </div>
+
+              <h2 id="modal-book-title" class="mt-4 font-silk text-[14px] leading-[1.35] tracking-wide" style="color: ${coverPalette.text};">
+                ${esc(book.title)}
+              </h2>
+
+              ${book.author ? `<div class="mt-1.5 text-[14px] opacity-90">${esc(book.author)}</div>` : ''}
+
+              ${coverArtHtml}
+            </div>
+
+            <div class="pt-3 border-t font-mono-tight text-[11px] space-y-1 opacity-90" style="border-color: ${coverPalette.accent}55;">
+              ${book.pages ? `<div>Pages: <strong>${esc(book.pages)}</strong></div>` : ''}
+              ${book.date ? `<div>Logged: <strong>${esc(book.date)}</strong></div>` : ''}
+              <div class="truncate opacity-75">File: ${esc(book.filePath)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleBookPagesView() {
+      const book = shelfBooks.find(b => b.id === selectedBookId);
+      if (!book || isAnimatingPages) return;
+
+      if (pageAnimTimer) {
+        clearTimeout(pageAnimTimer);
+        pageAnimTimer = null;
+      }
+
+      if (!isBookPagesOpen) {
+        isBookPagesOpen = true;
+        isAnimatingPages = true;
+        renderInspectedBookContent(book, 'open');
+        pageAnimTimer = setTimeout(() => {
+          pageAnimTimer = null;
+          isAnimatingPages = false;
+          if (selectedBookId === book.id && isBookPagesOpen) {
+            renderInspectedBookContent(book, '');
+          }
+        }, 680);
+      } else {
+        isAnimatingPages = true;
+        renderInspectedBookContent(book, 'close');
+        pageAnimTimer = setTimeout(() => {
+          pageAnimTimer = null;
+          isBookPagesOpen = false;
+          isAnimatingPages = false;
+          if (selectedBookId === book.id) {
+            renderInspectedBookContent(book, '');
+          }
+        }, 300);
+      }
+    }
+
+    function openBookModal(id, triggerEl = null) {
+      const book = shelfBooks.find(b => b.id === id);
+      const modal = document.getElementById('book-modal');
+      const flightEl = document.getElementById('rpg-book-flight');
+      if (!book || !modal || !flightEl) return;
+
+      // Cancel any in-flight close/open animations cleanly so the user can always pick up another book
+      inspectionGeneration += 1;
+      const currentGen = inspectionGeneration;
+      if (closeModalTimer) {
+        clearTimeout(closeModalTimer);
+        closeModalTimer = null;
+      }
+      if (openModalRaf) {
+        cancelAnimationFrame(openModalRaf);
+        openModalRaf = null;
+      }
+      if (pageAnimTimer) {
+        clearTimeout(pageAnimTimer);
+        pageAnimTimer = null;
+      }
+      isAnimatingPages = false;
+      isClosingBook = false;
+
+      selectedBookId = book.id;
+      pickedUpBookId = book.id;
+
+      // Compute start offset from the clicked book spine on the shelf BEFORE removing it
+      const spineEl = triggerEl || document.querySelector(`.book-spine[data-book-id="${CSS.escape(book.id)}"]`);
+      let fromX = 0;
+      let fromY = 85;
+      let fromScale = 0.28;
+      if (spineEl) {
+        const rect = spineEl.getBoundingClientRect();
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
+        const spineCenterX = rect.left + rect.width / 2;
+        const spineCenterY = rect.top + rect.height / 2;
+        fromX = Math.round(spineCenterX - centerX);
+        fromY = Math.round(spineCenterY - centerY);
+        fromScale = Math.max(0.18, Math.min(0.5, rect.width / 320));
+      }
+
+      isBookPagesOpen = false;
+      renderVisualBookshelf();
+      renderInspectedBookContent(book);
+
+      flightEl.style.setProperty('--from-x', `${fromX}px`);
+      flightEl.style.setProperty('--from-y', `${fromY}px`);
+      flightEl.style.setProperty('--from-scale', fromScale.toFixed(3));
+      flightEl.style.setProperty('--from-rot-y', '-32deg');
+      flightEl.style.setProperty('--from-rot-x', '10deg');
+
+      modal.style.display = 'flex';
+      modal.classList.remove('hidden', 'is-inspecting', 'is-returning', 'is-open');
+      modal.classList.add('flex', 'is-open');
+
+      openModalRaf = requestAnimationFrame(() => {
+        openModalRaf = null;
+        if (currentGen !== inspectionGeneration) return;
+        requestAnimationFrame(() => {
+          if (currentGen !== inspectionGeneration) return;
+          modal.classList.add('is-inspecting');
+        });
+      });
+    }
+
+    function closeBookModal() {
+      const modal = document.getElementById('book-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+      if (isClosingBook) return;
+      isClosingBook = true;
+
+      if (openModalRaf) {
+        cancelAnimationFrame(openModalRaf);
+        openModalRaf = null;
+      }
+      if (closeModalTimer) {
+        clearTimeout(closeModalTimer);
+        closeModalTimer = null;
+      }
+      if (pageAnimTimer) {
+        clearTimeout(pageAnimTimer);
+        pageAnimTimer = null;
+      }
+      isAnimatingPages = false;
+
+      const currentGen = inspectionGeneration;
+      modal.classList.remove('is-inspecting', 'is-open');
+      modal.classList.add('is-returning');
+
+      closeModalTimer = setTimeout(() => {
+        closeModalTimer = null;
+        if (currentGen !== inspectionGeneration) return;
+        modal.classList.remove('is-returning', 'flex');
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        selectedBookId = '';
+        pickedUpBookId = '';
+        isBookPagesOpen = false;
+        isClosingBook = false;
+        renderVisualBookshelf();
+      }, 320);
+    }
+
+    document.addEventListener('mousemove', e => {
+      const modal = document.getElementById('book-modal');
+      const physicalBook = document.getElementById('rpg-physical-book');
+      if (!modal || !physicalBook || modal.classList.contains('hidden') || isBookPagesOpen) return;
+
+      const nx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+      const rotY = (-6 + nx * 16).toFixed(2);
+      const rotX = (3 - ny * 11).toFixed(2);
+      physicalBook.style.setProperty('--tilt-y', `${rotY}deg`);
+      physicalBook.style.setProperty('--tilt-x', `${rotX}deg`);
+    });
+
+    document.addEventListener('click', e => {
+      const spineBtn = e.target.closest ? e.target.closest('.book-spine') : null;
+      if (spineBtn) {
+        const bookId = spineBtn.getAttribute('data-book-id') || '';
+        if (bookId) {
+          openBookModal(bookId, spineBtn);
+        }
+        return;
+      }
+
+      const modal = document.getElementById('book-modal');
+      if (!modal || modal.classList.contains('hidden')) return;
+
+      const toggleEl = e.target.closest ? e.target.closest('[data-action="toggle-pages"]') : null;
+      if (toggleEl) {
+        toggleBookPagesView();
+        return;
+      }
+
+      const bookEl = e.target.closest ? e.target.closest('#rpg-physical-book, .rpg-open-pages') : null;
+      if (!bookEl) {
+        closeBookModal();
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeBookModal();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchBookshelfFromGitHub();
+    });
+  </script>
+</body>
+</html>
