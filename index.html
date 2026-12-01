@@ -1047,11 +1047,10 @@
 
     // --- Page Data ---
     const BLOG_CONFIG = {
-      dir: 'blog',
-      manifestFile: 'blog/index.json',
-      githubOwner: '',
-      githubRepo: '',
-      githubBranch: 'main'
+      githubOwner: 'alqix',
+      githubRepo: 'blog',
+      githubBranch: 'main',
+      manifestFile: 'index.json'
     };
 
     let dynamicPosts = [];
@@ -1344,20 +1343,22 @@
         .replace(/'/g, '&#39;');
     }
 
-    function detectGitHubRepoInfo() {
-      const host = window.location.hostname || '';
-      const pathParts = (window.location.pathname || '/').split('/').filter(Boolean);
-      let owner = BLOG_CONFIG.githubOwner;
-      let repo = BLOG_CONFIG.githubRepo;
+    function getBlogRawBaseUrl() {
+      const owner = encodeURIComponent(BLOG_CONFIG.githubOwner || 'alqix');
+      const repo = encodeURIComponent(BLOG_CONFIG.githubRepo || 'blog');
+      const branch = encodeURIComponent(BLOG_CONFIG.githubBranch || 'main');
+      return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}`;
+    }
 
-      if (host.endsWith('.github.io')) {
-        const ghUser = host.replace('.github.io', '');
-        if (!owner) owner = ghUser;
-        if (!repo) {
-          repo = pathParts.length > 0 ? pathParts[0] : `${ghUser}.github.io`;
-        }
+    function sanitizeBlogFilename(rawFile) {
+      const cleaned = String(rawFile || '')
+        .trim()
+        .replace(/^\/?blog\//i, '')
+        .replace(/^\/+/, '');
+      if (!cleaned || cleaned.includes('..') || !/\.md$/i.test(cleaned)) {
+        return '';
       }
-      return { owner, repo, branch: BLOG_CONFIG.githubBranch || 'main' };
+      return cleaned;
     }
 
     function parseFrontmatterAndBody(rawMarkdown, fallbackFilename) {
@@ -1485,34 +1486,38 @@
     }
 
     async function discoverMarkdownFiles() {
+      const rawBase = getBlogRawBaseUrl();
       try {
-        const manifestRes = await fetch(`./${BLOG_CONFIG.manifestFile}?t=${Date.now()}`, { cache: 'no-store' });
+        const manifestUrl = `${rawBase}/${BLOG_CONFIG.manifestFile}?t=${Date.now()}`;
+        const manifestRes = await fetch(manifestUrl, { cache: 'no-store' });
         if (manifestRes.ok) {
           const data = await manifestRes.json();
-          if (Array.isArray(data)) {
-            return data
-              .map(item => (typeof item === 'string' ? item : item?.file || item?.path || ''))
-              .map(f => f.trim().replace(/^\/?blog\//i, ''))
-              .filter(f => f.toLowerCase().endsWith('.md'));
+          const list = Array.isArray(data) ? data : Array.isArray(data?.posts) ? data.posts : [];
+          const files = list
+            .map(item => sanitizeBlogFilename(typeof item === 'string' ? item : item?.file || item?.path || ''))
+            .filter(Boolean);
+          if (files.length > 0) {
+            return files;
           }
         }
       } catch (_) {}
 
-      const { owner, repo, branch } = detectGitHubRepoInfo();
-      if (owner && repo) {
-        try {
-          const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(BLOG_CONFIG.dir)}?ref=${encodeURIComponent(branch)}`;
-          const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github.v3+json' } });
-          if (res.ok) {
-            const items = await res.json();
-            if (Array.isArray(items)) {
-              return items
-                .filter(entry => entry && entry.type === 'file' && /\.md$/i.test(entry.name))
-                .map(entry => entry.name);
-            }
+      const owner = encodeURIComponent(BLOG_CONFIG.githubOwner || 'alqix');
+      const repo = encodeURIComponent(BLOG_CONFIG.githubRepo || 'blog');
+      const branch = encodeURIComponent(BLOG_CONFIG.githubBranch || 'main');
+      try {
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents?ref=${branch}`;
+        const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github.v3+json' } });
+        if (res.ok) {
+          const items = await res.json();
+          if (Array.isArray(items)) {
+            return items
+              .filter(entry => entry && entry.type === 'file' && /\.md$/i.test(entry.name) && !/^readme\.md$/i.test(entry.name))
+              .map(entry => sanitizeBlogFilename(entry.name))
+              .filter(Boolean);
           }
-        } catch (_) {}
-      }
+        }
+      } catch (_) {}
 
       return [];
     }
@@ -1621,8 +1626,9 @@
 
     async function loadBlogPostsFromRepo() {
       const blogEl = document.getElementById('blog-entries');
+      const repoLabel = `${BLOG_CONFIG.githubOwner}/${BLOG_CONFIG.githubRepo}`;
       if (blogEl) {
-        blogEl.innerHTML = `<li class="text-[#738c86]">Loading markdown files from ${esc(BLOG_CONFIG.dir)}/...</li>`;
+        blogEl.innerHTML = `<li class="text-[#738c86]">Loading index.json from ${esc(repoLabel)}...</li>`;
       }
 
       const files = await discoverMarkdownFiles();
@@ -1632,18 +1638,21 @@
         return;
       }
 
+      const rawBase = getBlogRawBaseUrl();
       const loaded = [];
       for (const fileName of files) {
-        const safeName = fileName.replace(/^\/+/, '');
-        const filePath = `./${BLOG_CONFIG.dir}/${safeName}`;
+        const safeName = sanitizeBlogFilename(fileName);
+        if (!safeName) continue;
+        const encodedPath = safeName.split('/').map(encodeURIComponent).join('/');
+        const fileUrl = `${rawBase}/${encodedPath}`;
         try {
-          const r = await fetch(`${filePath}?t=${Date.now()}`, { cache: 'no-store' });
+          const r = await fetch(`${fileUrl}?t=${Date.now()}`, { cache: 'no-store' });
           if (!r.ok) continue;
           const rawMd = await r.text();
           const parsed = parseFrontmatterAndBody(rawMd, safeName);
           loaded.push({
             id: safeName,
-            filePath,
+            filePath: fileUrl,
             title: parsed.title,
             date: parsed.date,
             rawMarkdown: parsed.body
@@ -1660,7 +1669,8 @@
       if (!blogEl) return;
 
       if (!dynamicPosts.length) {
-        blogEl.innerHTML = `<li class="text-[#738c86]">No .md posts found in ${esc(BLOG_CONFIG.dir)}/ yet.</li>`;
+        const repoLabel = `${BLOG_CONFIG.githubOwner}/${BLOG_CONFIG.githubRepo}`;
+        blogEl.innerHTML = `<li class="text-[#738c86]">No .md posts found in ${esc(repoLabel)} yet.</li>`;
         return;
       }
 
