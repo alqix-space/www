@@ -72,15 +72,24 @@
       font-family: 'JetBrains Mono', 'Pixelify Sans', monospace;
     }
 
-    /* Keep original retro site typography for blog reading */
+    /* JetBrains Mono for readable blog post body text, titles, and summaries */
     .blog-prose {
-      font-size: 15px;
-      line-height: 1.45;
-      color: #d3e2de;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #d6e5e1;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: auto;
     }
 
     .blog-prose p {
       margin: 0;
+    }
+
+    .blog-mono-copy {
+      font-family: 'JetBrains Mono', monospace;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: auto;
     }
 
     .tag-chip {
@@ -468,17 +477,17 @@
             <svg class="w-5 h-5 text-[#ffd86b] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
-            <span id="post-heading-text" class="truncate">LOADING ENTRY...</span>
+            <span id="post-heading-text" class="blog-mono-copy text-[15px] font-bold tracking-normal truncate">LOADING ENTRY...</span>
           </h1>
           <span id="post-date-badge" class="font-mono-tight text-[12px] text-[#ffd86b] shrink-0"></span>
         </div>
 
         <div id="post-meta-strip" class="hidden px-3 sm:px-4 py-2.5 border-b border-[#1d2e2b] bg-[#05090b]/80 space-y-2">
-          <p id="post-summary-lead" class="hidden text-[14px] text-[#9bb5af] leading-snug"></p>
+          <p id="post-summary-lead" class="hidden blog-mono-copy text-[13.5px] text-[#9bb5af] leading-relaxed"></p>
           <div id="post-tags-row" class="hidden flex flex-wrap items-center gap-1.5"></div>
         </div>
 
-        <div id="post-body" class="blog-prose p-4 sm:p-5 space-y-3.5">
+        <div id="post-body" class="blog-prose p-4 sm:p-6 space-y-4">
           <p class="text-[#738c86]">Loading markdown post...</p>
         </div>
       </article>
@@ -1060,7 +1069,7 @@
           return `
             <div class="post-log-card ${isCurrent ? 'is-current' : ''}">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <a href="${esc(href)}" class="indie-link font-bold text-[16px] leading-snug">
+                <a href="${esc(href)}" class="blog-mono-copy indie-link font-bold text-[15px] leading-snug">
                   &gt; ${esc(post.title)}
                 </a>
                 <div class="flex items-center gap-2 shrink-0 font-mono-tight text-[11.5px]">
@@ -1068,7 +1077,7 @@
                   ${post.date ? `<span class="text-[#ffd86b]">${esc(post.date)}</span>` : ''}
                 </div>
               </div>
-              ${post.summary ? `<p class="mt-1.5 text-[13.5px] text-[#9bb5af] leading-relaxed">${esc(post.summary)}</p>` : ''}
+              ${post.summary ? `<p class="blog-mono-copy mt-1.5 text-[13px] text-[#9bb5af] leading-relaxed">${esc(post.summary)}</p>` : ''}
               ${tagsHtml}
             </div>
           `;
