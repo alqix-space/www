@@ -1378,6 +1378,7 @@
     function parseFrontmatterAndBody(rawMarkdown, fallbackFilename) {
       let title = fallbackFilename.replace(/\.md$/i, '').replace(/[-_]+/g, ' ');
       let date = '';
+      let summary = '';
       let body = rawMarkdown.replace(/\r\n/g, '\n');
 
       const fmMatch = body.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
@@ -1387,8 +1388,10 @@
 
         const tMatch = frontmatter.match(/^title:\s*(.+)$/mi);
         const dMatch = frontmatter.match(/^date:\s*(.+)$/mi);
+        const sMatch = frontmatter.match(/^(?:summary|description|excerpt):\s*(.+)$/mi);
         if (tMatch) title = tMatch[1].trim().replace(/^["']|["']$/g, '');
         if (dMatch) date = dMatch[1].trim().replace(/^["']|["']$/g, '');
+        if (sMatch) summary = sMatch[1].trim().replace(/^["']|["']$/g, '');
       }
 
       if (!fmMatch) {
@@ -1398,7 +1401,20 @@
         }
       }
 
-      return { title, date, body };
+      return { title, date, summary, body };
+    }
+
+    function extractBlogExcerptFallback(markdownBody, maxLen = 140) {
+      const plain = String(markdownBody || '')
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/^#{1,6}\s+.*$/gm, ' ')
+        .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[`*_>#~-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!plain) return '';
+      return plain.length > maxLen ? `${plain.slice(0, maxLen).trimEnd()}...` : plain;
     }
 
     function renderInlineMarkdown(text) {
@@ -1669,6 +1685,7 @@
             filePath: fileUrl,
             title: parsed.title,
             date: parsed.date,
+            summary: parsed.summary || extractBlogExcerptFallback(parsed.body),
             rawMarkdown: parsed.body
           });
         } catch (_) {}
@@ -1726,12 +1743,18 @@
         .map(p => {
           const postUrl = `./post.html?post=${encodeURIComponent(p.id)}`;
           const dateLabel = p.date ? ` — ${esc(p.date)}` : '';
+          const summaryHtml = p.summary
+            ? `<div class="pl-3 pt-0.5 pb-1 text-[13.5px] leading-[1.22] text-[#8ba69f]">${esc(p.summary)}</div>`
+            : '';
           return `
-            <li>
-              <a href="${esc(postUrl)}" class="indie-link text-left">
-                &gt;${esc(p.title)}
-              </a>
-              <span class="text-[#9bb5af]">${dateLabel}</span>
+            <li class="py-0.5">
+              <div>
+                <a href="${esc(postUrl)}" class="indie-link text-left">
+                  &gt;${esc(p.title)}
+                </a>
+                <span class="text-[#9bb5af]">${dateLabel}</span>
+              </div>
+              ${summaryHtml}
             </li>
           `;
         })
