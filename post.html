@@ -72,6 +72,86 @@
       font-family: 'JetBrains Mono', 'Pixelify Sans', monospace;
     }
 
+    /* Keep original retro site typography for blog reading */
+    .blog-prose {
+      font-size: 15px;
+      line-height: 1.45;
+      color: #d3e2de;
+    }
+
+    .blog-prose p {
+      margin: 0;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      font-family: 'Silkscreen', 'Pixelify Sans', monospace;
+      font-size: 9px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #4df2c3;
+      background: #132220;
+      border: 1px solid #3c524f;
+      box-shadow: inset 0 0 0 1px rgba(7, 12, 14, 0.7);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .tag-chip:hover {
+      color: #ffffff;
+      border-color: #48b89f;
+      background: #182e2b;
+    }
+
+    .tag-chip.is-active {
+      color: #ffffff;
+      background: #17342f;
+      border-color: #48b89f;
+      box-shadow: inset 0 0 0 1px rgba(7, 12, 14, 0.55);
+    }
+
+    .tag-chip-static {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      font-family: 'Silkscreen', 'Pixelify Sans', monospace;
+      font-size: 9px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #4df2c3;
+      background: #132220;
+      border: 1px solid #3c524f;
+      box-shadow: inset 0 0 0 1px rgba(7, 12, 14, 0.7);
+      cursor: default;
+      user-select: none;
+    }
+
+    .post-log-card {
+      display: block;
+      padding: 12px 14px;
+      background: rgba(5, 9, 11, 0.92);
+      border: 1px solid #243835;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .post-log-card:hover {
+      border-color: #48b89f;
+      background: rgba(10, 19, 22, 0.96);
+    }
+
+    .post-log-card.is-current {
+      border-color: #ffd86b;
+      background: rgba(20, 18, 10, 0.55);
+    }
+
     .alqix-top-banner {
       position: relative;
       display: inline-block;
@@ -346,18 +426,43 @@
     </header>
 
     <div class="mb-2.5 flex items-center justify-between gap-2 text-[14px]">
-      <a
-        href="./#box-blog"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#070c0e] border border-[#2c413e] hover:border-[#48b89f] indie-link"
-      >
-        <span>&lt;--</span>
-        <span>Back to alqix' space</span>
-      </a>
-      <span id="post-file-badge" class="font-mono-tight text-[12px] text-[#738c86] truncate"></span>
+      <div class="flex flex-wrap items-center gap-2">
+        <a
+          href="./#box-blog"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#070c0e] border border-[#2c413e] hover:border-[#48b89f] indie-link"
+        >
+          <span>&lt;--</span>
+          <span>Back to alqix' space</span>
+        </a>
+        <a
+          id="reading-all-posts-btn"
+          href="./post.html"
+          class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#070c0e] border border-[#2c413e] hover:border-[#48b89f] indie-link"
+        >
+          <span>All Posts</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="post-file-badge" class="font-mono-tight text-[12px] text-[#738c86] truncate"></span>
+        <a
+          id="post-rss-btn"
+          href="https://alqix.com/rss.xml"
+          target="_blank"
+          rel="noreferrer noopener"
+          title="RSS"
+          aria-label="RSS Feed"
+          class="w-3.5 h-3.5 bg-[#e07a1d] text-[#05080a] flex items-center justify-center hover:brightness-110 cursor-pointer shrink-0"
+        >
+          <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="6.18" cy="17.82" r="2.18" />
+            <path d="M4 4.44v2.83c7.03 0 12.73 5.7 12.73 12.73h2.83c0-8.59-6.97-15.56-15.56-15.56zm0 5.66v2.83c3.9 0 7.07 3.17 7.07 7.07h2.83c0-5.47-4.43-9.9-9.9-9.9z" />
+          </svg>
+        </a>
+      </div>
     </div>
 
     <main class="flex-1 flex flex-col gap-3 min-w-0">
-      <article class="retro-box">
+      <article id="post-article-box" class="retro-box hidden">
         <div class="retro-bar">
           <h1 id="post-bar-title" class="retro-bar-title truncate">
             <svg class="w-5 h-5 text-[#ffd86b] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -368,19 +473,39 @@
           <span id="post-date-badge" class="font-mono-tight text-[12px] text-[#ffd86b] shrink-0"></span>
         </div>
 
-        <div id="post-body" class="p-3 sm:p-4 text-[15.5px] leading-[1.35] space-y-2.5">
+        <div id="post-meta-strip" class="hidden px-3 sm:px-4 py-2.5 border-b border-[#1d2e2b] bg-[#05090b]/80 space-y-2">
+          <p id="post-summary-lead" class="hidden text-[14px] text-[#9bb5af] leading-snug"></p>
+          <div id="post-tags-row" class="hidden flex flex-wrap items-center gap-1.5"></div>
+        </div>
+
+        <div id="post-body" class="blog-prose p-4 sm:p-5 space-y-3.5">
           <p class="text-[#738c86]">Loading markdown post...</p>
         </div>
       </article>
 
-      <nav aria-label="More blog entries" class="retro-box">
+      <section aria-label="Blog posts archive" class="retro-box">
         <div class="retro-bar">
-          <h2 class="font-silk text-[11px] text-[#57e5ca]">OTHER ENTRIES</h2>
+          <h2 id="archive-heading-text" class="retro-bar-title">
+            <svg class="w-5 h-5 text-[#ffd86b] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span>BLOG ARCHIVE</span>
+          </h2>
+          <span id="archive-count-badge" class="font-mono-tight text-[11.5px] text-[#738c86] shrink-0"></span>
         </div>
-        <ul id="other-posts-list" class="p-2.5 space-y-1 text-[14.5px]">
-          <li class="text-[#738c86]">Checking archive...</li>
-        </ul>
-      </nav>
+
+        <!-- Tag Filter Bar -->
+        <div id="tag-filter-bar" class="hidden px-3 py-2.5 border-b border-[#243835] bg-[#05090b]/90">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-mono-tight text-[13.5px] text-[#738c86] select-none">Tags:</span>
+            <div id="tag-filter-chips" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="posts-list-container" class="p-3 sm:p-3.5 space-y-2.5">
+          <div class="text-[#738c86] text-[14px]">Loading entries from alqix/blog...</div>
+        </div>
+      </section>
     </main>
 
     <footer class="mt-auto pt-5 text-center text-[13px] leading-tight text-[#6d8781]">
@@ -400,6 +525,31 @@
       branch: 'main',
       manifestFile: 'index.json'
     };
+
+    let allArchivePosts = [];
+    let currentOpenFile = '';
+    let activeTagFilters = new Set();
+
+    function normalizeTagValue(rawTag) {
+      return String(rawTag || '')
+        .trim()
+        .replace(/^#/, '')
+        .toLocaleLowerCase('tr-TR');
+    }
+
+    function parseTagsFromSearchParams(params) {
+      const selected = new Set();
+      const rawMulti = params.get('tags');
+      const rawSingle = params.get('tag');
+      for (const source of [rawMulti, rawSingle]) {
+        if (!source) continue;
+        for (const piece of source.split(',')) {
+          const clean = normalizeTagValue(piece);
+          if (clean) selected.add(clean);
+        }
+      }
+      return selected;
+    }
 
     function getBlogRawBaseUrl() {
       const owner = encodeURIComponent(BLOG_REPO.owner || 'alqix');
@@ -488,6 +638,8 @@
     function parseFrontmatterAndBody(rawMarkdown, fallbackFilename) {
       let title = fallbackFilename.replace(/\.md$/i, '').replace(/[-_]+/g, ' ');
       let date = '';
+      let summary = '';
+      let tags = [];
       let body = String(rawMarkdown || '').replace(/\r\n/g, '\n');
 
       const fmMatch = body.match(/^---\s*\n([\s\S]*?)\n---\s*\n?/);
@@ -497,8 +649,30 @@
 
         const tMatch = frontmatter.match(/^title:\s*(.+)$/mi);
         const dMatch = frontmatter.match(/^date:\s*(.+)$/mi);
+        const sMatch = frontmatter.match(/^(?:summary|description|excerpt):\s*(.+)$/mi);
         if (tMatch) title = tMatch[1].trim().replace(/^["']|["']$/g, '');
         if (dMatch) date = dMatch[1].trim().replace(/^["']|["']$/g, '');
+        if (sMatch) summary = sMatch[1].trim().replace(/^["']|["']$/g, '');
+
+        // Parse tags: supports `tags: [a, b]`, `tags: a, b`, or YAML `- tag` list
+        const inlineTagsMatch = frontmatter.match(/^tags:[ \t]*([^\n]+)$/mi);
+        if (inlineTagsMatch && inlineTagsMatch[1].trim()) {
+          const rawVal = inlineTagsMatch[1].trim().replace(/^\[|\]$/g, '');
+          const parts = rawVal.includes(',') || rawVal.includes(';')
+            ? rawVal.split(/[,;]+/)
+            : rawVal.split(/\s+/);
+          tags = parts
+            .map(t => t.trim().replace(/^["'#]+|["']+$/g, '').toLocaleLowerCase('tr-TR'))
+            .filter(Boolean);
+        } else {
+          const blockTagsMatch = frontmatter.match(/^tags:[ \t]*\n((?:[ \t]*-[ \t]*[^\n]+\n?)+)/mi);
+          if (blockTagsMatch) {
+            tags = blockTagsMatch[1]
+              .split('\n')
+              .map(line => line.replace(/^[ \t]*-[ \t]*/, '').trim().replace(/^["'#]+|["']+$/g, '').toLocaleLowerCase('tr-TR'))
+              .filter(Boolean);
+          }
+        }
       }
 
       if (!fmMatch) {
@@ -508,7 +682,26 @@
         }
       }
 
-      return { title, date, body };
+      return { title, date, summary, tags: Array.from(new Set(tags)), body };
+    }
+
+    function extractExcerptFallback(markdownBody, maxLen = 175) {
+      const plain = String(markdownBody || '')
+        .replace(/```[\s\S]*?```/g, ' ')
+        .replace(/^#{1,6}\s+.*$/gm, ' ')
+        .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+        .replace(/[`*_>#~-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!plain) return '';
+      return plain.length > maxLen ? `${plain.slice(0, maxLen).trimEnd()}...` : plain;
+    }
+
+    function parsePostTimestamp(dateStr) {
+      if (!dateStr) return null;
+      const parsed = Date.parse(dateStr);
+      return Number.isFinite(parsed) ? parsed : null;
     }
 
     function renderInlineMarkdown(text) {
@@ -645,98 +838,345 @@
       return [];
     }
 
-    async function renderOtherEntries(files, currentFile) {
-      const listEl = document.getElementById('other-posts-list');
-      if (!listEl) return;
+    async function fetchAllArchivePosts(files) {
+      const rawBase = getBlogRawBaseUrl();
+      const fetched = await Promise.all(
+        files.map(async (file, idx) => {
+          const encodedPath = file.split('/').map(encodeURIComponent).join('/');
+          try {
+            const r = await fetch(`${rawBase}/${encodedPath}?t=${Date.now()}`, { cache: 'no-store' });
+            if (!r.ok) return null;
+            const rawMd = await r.text();
+            const parsed = parseFrontmatterAndBody(rawMd, file);
+            return {
+              file,
+              idx,
+              title: parsed.title,
+              date: parsed.date,
+              ts: parsePostTimestamp(parsed.date),
+              summary: parsed.summary || extractExcerptFallback(parsed.body),
+              tags: parsed.tags,
+              body: parsed.body
+            };
+          } catch (_) {
+            return null;
+          }
+        })
+      );
+
+      const validPosts = fetched.filter(Boolean);
+      // Sort newest to oldest
+      validPosts.sort((a, b) => {
+        if (a.ts !== null && b.ts !== null && b.ts !== a.ts) {
+          return b.ts - a.ts;
+        }
+        if (a.ts !== null && b.ts === null) return -1;
+        if (a.ts === null && b.ts !== null) return 1;
+        return a.idx - b.idx;
+      });
+
+      return validPosts;
+    }
+
+    function toggleTagFilter(tag) {
+      const normalized = normalizeTagValue(tag);
+      if (!normalized) return;
+
+      if (activeTagFilters.has(normalized)) {
+        activeTagFilters.delete(normalized);
+      } else {
+        activeTagFilters.add(normalized);
+      }
+
+      syncTagParamsAndRender();
+    }
+
+    function clearAllTagFilters() {
+      activeTagFilters.clear();
+      syncTagParamsAndRender();
+    }
+
+    function syncTagParamsAndRender() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('tag');
+      if (activeTagFilters.size > 0) {
+        url.searchParams.set('tags', Array.from(activeTagFilters).join(','));
+      } else {
+        url.searchParams.delete('tags');
+      }
+      window.history.replaceState({}, '', url.toString());
+      updateReadingAllPostsLink();
+
+      renderPostsArchiveView();
+    }
+
+    function updateReadingAllPostsLink() {
+      const allPostsBtn = document.getElementById('reading-all-posts-btn');
+      if (!allPostsBtn) return;
+
+      allPostsBtn.classList.toggle('hidden', !currentOpenFile);
+      const selectedTagsList = Array.from(activeTagFilters);
+      allPostsBtn.setAttribute(
+        'href',
+        selectedTagsList.length > 0
+          ? `./post.html?tags=${encodeURIComponent(selectedTagsList.join(','))}`
+          : './post.html'
+      );
+    }
+
+    function renderPostsArchiveView() {
+      const listContainer = document.getElementById('posts-list-container');
+      const countBadge = document.getElementById('archive-count-badge');
+      const filterBar = document.getElementById('tag-filter-bar');
+      const filterChipsEl = document.getElementById('tag-filter-chips');
+      const archiveHeading = document.getElementById('archive-heading-text');
+      if (!listContainer) return;
+
+      if (archiveHeading) {
+        const label = currentOpenFile ? 'OTHER ENTRIES' : 'ALL POSTS';
+        const spanEl = archiveHeading.querySelector('span');
+        if (spanEl) spanEl.textContent = label;
+      }
 
       const repoLabel = `${BLOG_REPO.owner}/${BLOG_REPO.repo}`;
-      const others = files.filter(f => f !== currentFile);
-      if (!others.length) {
-        listEl.innerHTML = `<li class="text-[#738c86]">No other entries in ${esc(repoLabel)}.</li>`;
+      if (!allArchivePosts.length) {
+        if (countBadge) countBadge.textContent = '0 entries';
+        if (filterBar) filterBar.classList.add('hidden');
+        listContainer.innerHTML = `<div class="text-[#738c86] text-[14px]">No entries found in ${esc(repoLabel)}.</div>`;
         return;
       }
 
-      const rawBase = getBlogRawBaseUrl();
-      const items = [];
-      for (const file of others) {
-        let title = file.replace(/\.md$/i, '').replace(/[-_]+/g, ' ');
-        let date = '';
-        const encodedPath = file.split('/').map(encodeURIComponent).join('/');
-        try {
-          const r = await fetch(`${rawBase}/${encodedPath}?t=${Date.now()}`, { cache: 'no-store' });
-          if (r.ok) {
-            const parsed = parseFrontmatterAndBody(await r.text(), file);
-            title = parsed.title;
-            date = parsed.date;
-          }
-        } catch (_) {}
-        const href = `./post.html?post=${encodeURIComponent(file)}`;
-        items.push(`
-          <li>
-            <a href="${esc(href)}" class="indie-link">&gt;${esc(title)}</a>
-            ${date ? `<span class="text-[#9bb5af]"> — ${esc(date)}</span>` : ''}
-          </li>
-        `);
+      // Build tag frequency map across all posts
+      const tagCounts = new Map();
+      for (const post of allArchivePosts) {
+        for (const t of post.tags || []) {
+          tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+        }
       }
 
-      listEl.innerHTML = items.join('');
+      const selectedTagsList = Array.from(activeTagFilters);
+
+      if (filterBar && filterChipsEl) {
+        if (tagCounts.size > 0) {
+          filterBar.classList.remove('hidden');
+          const sortedTags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'tr-TR'));
+          const isAllActive = selectedTagsList.length === 0;
+          const allChipHtml = `
+            <button
+              type="button"
+              data-tag="all"
+              aria-pressed="${isAllActive ? 'true' : 'false'}"
+              onclick="clearAllTagFilters()"
+              class="tag-chip ${isAllActive ? 'is-active' : ''}"
+            >
+              <span>ALL</span>
+            </button>
+          `;
+          const tagChipsHtml = sortedTags
+            .map(([tag]) => {
+              const isActive = activeTagFilters.has(tag) ? 'is-active' : '';
+              return `
+                <button
+                  type="button"
+                  data-tag="${esc(tag)}"
+                  aria-pressed="${activeTagFilters.has(tag) ? 'true' : 'false'}"
+                  onclick="toggleTagFilter('${esc(tag)}')"
+                  class="tag-chip ${isActive}"
+                >
+                  <span>#${esc(tag.toLocaleUpperCase('tr-TR'))}</span>
+                </button>
+              `;
+            })
+            .join('');
+          filterChipsEl.innerHTML = `${allChipHtml}${tagChipsHtml}`;
+        } else {
+          filterBar.classList.add('hidden');
+        }
+      }
+
+      const filteredPosts = selectedTagsList.length > 0
+        ? allArchivePosts.filter(
+            p => Array.isArray(p.tags) && selectedTagsList.every(sel => p.tags.includes(sel))
+          )
+        : allArchivePosts;
+
+      if (countBadge) {
+        if (selectedTagsList.length > 0) {
+          const joinedTags = selectedTagsList.map(t => `#${t}`).join(' + ');
+          countBadge.textContent = `${filteredPosts.length}/${allArchivePosts.length} tagged ${joinedTags}`;
+        } else {
+          countBadge.textContent = `${allArchivePosts.length} ${allArchivePosts.length === 1 ? 'entry' : 'entries'}`;
+        }
+      }
+
+      if (!filteredPosts.length) {
+        const matchedLabels = selectedTagsList.map(t => `#${esc(t)}`).join(' + ');
+        listContainer.innerHTML = `
+          <div class="p-3 border border-[#2c413e] bg-[#05080a] text-[14px] text-[#9bb5af] flex flex-wrap items-center justify-between gap-2">
+            <span>No posts matched <span class="text-[#4df2c3] font-mono-tight">${matchedLabels}</span>.</span>
+            <button
+              type="button"
+              onclick="clearAllTagFilters()"
+              class="font-silk text-[9.5px] px-2 py-1 border border-[#48b89f] text-[#4df2c3] hover:bg-[#4df2c3]/15 cursor-pointer"
+            >
+              [RESET FILTER]
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const tagsQuerySuffix = selectedTagsList.length > 0
+        ? `&tags=${encodeURIComponent(selectedTagsList.join(','))}`
+        : '';
+
+      listContainer.innerHTML = filteredPosts
+        .map(post => {
+          const href = `./post.html?post=${encodeURIComponent(post.file)}${tagsQuerySuffix}`;
+          const isCurrent = currentOpenFile && post.file === currentOpenFile;
+          const tagsHtml = post.tags && post.tags.length
+            ? `
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                ${post.tags
+                  .map(t => {
+                    const isActive = activeTagFilters.has(t) ? 'is-active' : '';
+                    return `
+                      <button
+                        type="button"
+                        data-tag="${esc(t)}"
+                        aria-pressed="${activeTagFilters.has(t) ? 'true' : 'false'}"
+                        onclick="event.stopPropagation(); toggleTagFilter('${esc(t)}')"
+                        class="tag-chip ${isActive}"
+                      >
+                        #${esc(t.toLocaleUpperCase('tr-TR'))}
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            `
+            : '';
+
+          return `
+            <div class="post-log-card ${isCurrent ? 'is-current' : ''}">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <a href="${esc(href)}" class="indie-link font-bold text-[16px] leading-snug">
+                  &gt; ${esc(post.title)}
+                </a>
+                <div class="flex items-center gap-2 shrink-0 font-mono-tight text-[11.5px]">
+                  ${isCurrent ? '<span class="px-1.5 py-0.2 bg-[#ffd86b]/15 border border-[#ffd86b] text-[#ffd86b] font-silk text-[8.5px]">READING</span>' : ''}
+                  ${post.date ? `<span class="text-[#ffd86b]">${esc(post.date)}</span>` : ''}
+                </div>
+              </div>
+              ${post.summary ? `<p class="mt-1.5 text-[13.5px] text-[#9bb5af] leading-relaxed">${esc(post.summary)}</p>` : ''}
+              ${tagsHtml}
+            </div>
+          `;
+        })
+        .join('');
     }
 
     async function initPostPage() {
       const params = new URLSearchParams(window.location.search);
       const requestedFile = sanitizePostFile(params.get('post') || params.get('file') || '');
-      const manifestFiles = await loadManifestFiles();
-      const targetFile = requestedFile || manifestFiles[0] || '';
-      const repoLabel = `${BLOG_REPO.owner}/${BLOG_REPO.repo}`;
+      activeTagFilters = parseTagsFromSearchParams(params);
 
+      const manifestFiles = await loadManifestFiles();
+      allArchivePosts = await fetchAllArchivePosts(manifestFiles);
+
+      const repoLabel = `${BLOG_REPO.owner}/${BLOG_REPO.repo}`;
+      const articleBox = document.getElementById('post-article-box');
       const headingEl = document.getElementById('post-heading-text');
       const dateEl = document.getElementById('post-date-badge');
       const fileBadgeEl = document.getElementById('post-file-badge');
+      const metaStripEl = document.getElementById('post-meta-strip');
+      const summaryLeadEl = document.getElementById('post-summary-lead');
+      const tagsRowEl = document.getElementById('post-tags-row');
       const bodyEl = document.getElementById('post-body');
+      const rssBtnEl = document.getElementById('post-rss-btn');
 
-      if (!targetFile) {
-        document.title = "Entry Not Found — alqix' space";
-        if (headingEl) headingEl.textContent = 'POST NOT FOUND';
-        if (bodyEl) {
-          bodyEl.innerHTML = `<p class="text-[#9bb5af]">No markdown post specified or found in <code class="text-[#4df2c3]">${esc(repoLabel)}</code>.</p>`;
+      // Do not auto-load a default blog post when no ?post= variable is provided
+      if (!requestedFile) {
+        currentOpenFile = '';
+        updateReadingAllPostsLink();
+        if (rssBtnEl) rssBtnEl.classList.remove('hidden');
+        document.title = "Blog Archive — alqix' space";
+        if (fileBadgeEl) {
+          fileBadgeEl.textContent = `${repoLabel} (${allArchivePosts.length} posts)`;
         }
-        await renderOtherEntries(manifestFiles, '');
+        if (articleBox) {
+          articleBox.classList.add('hidden');
+        }
+        renderPostsArchiveView();
         return;
       }
 
+      currentOpenFile = requestedFile;
+      updateReadingAllPostsLink();
+      if (rssBtnEl) rssBtnEl.classList.add('hidden');
+      if (articleBox) {
+        articleBox.classList.remove('hidden');
+      }
       if (fileBadgeEl) {
-        fileBadgeEl.textContent = `${repoLabel}/${targetFile}`;
+        fileBadgeEl.textContent = `${repoLabel}/${requestedFile}`;
       }
 
-      const rawBase = getBlogRawBaseUrl();
-      const encodedTarget = targetFile.split('/').map(encodeURIComponent).join('/');
-      try {
-        const res = await fetch(`${rawBase}/${encodedTarget}?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
-        const rawMd = await res.text();
-        const parsed = parseFrontmatterAndBody(rawMd, targetFile);
+      const cachedPost = allArchivePosts.find(p => p.file === requestedFile);
+      if (cachedPost) {
+        document.title = `${cachedPost.title} — alqix' space`;
+        if (headingEl) headingEl.textContent = cachedPost.title;
+        if (dateEl) dateEl.textContent = cachedPost.date || '';
 
-        document.title = `${parsed.title} — alqix' space`;
-        if (headingEl) headingEl.textContent = parsed.title;
-        if (dateEl) dateEl.textContent = parsed.date || '';
-        if (bodyEl) {
-          bodyEl.innerHTML = markdownToHtml(parsed.body);
+        const hasSummary = Boolean(cachedPost.summary);
+        const hasTags = Array.isArray(cachedPost.tags) && cachedPost.tags.length > 0;
+        if (metaStripEl && (hasSummary || hasTags)) {
+          metaStripEl.classList.remove('hidden');
+          if (summaryLeadEl && hasSummary) {
+            summaryLeadEl.textContent = cachedPost.summary;
+            summaryLeadEl.classList.remove('hidden');
+          }
+          if (tagsRowEl && hasTags) {
+            tagsRowEl.innerHTML = cachedPost.tags
+              .map(t => `<span class="tag-chip-static">#${esc(t.toLocaleUpperCase('tr-TR'))}</span>`)
+              .join('');
+            tagsRowEl.classList.remove('hidden');
+          }
         }
-      } catch (err) {
-        document.title = "Error Loading Post — alqix' space";
-        if (headingEl) headingEl.textContent = 'LOAD ERROR';
+
         if (bodyEl) {
-          bodyEl.innerHTML = `
-            <p class="text-[#ff5c6c]">
-              Could not load <code class="text-[#e2f2ee]">${esc(`${repoLabel}/${targetFile}`)}</code> (${esc(err && err.message ? err.message : 'fetch error')}).
-            </p>
-          `;
+          bodyEl.innerHTML = markdownToHtml(cachedPost.body);
+        }
+      } else {
+        const rawBase = getBlogRawBaseUrl();
+        const encodedTarget = requestedFile.split('/').map(encodeURIComponent).join('/');
+        try {
+          const res = await fetch(`${rawBase}/${encodedTarget}?t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const rawMd = await res.text();
+          const parsed = parseFrontmatterAndBody(rawMd, requestedFile);
+
+          document.title = `${parsed.title} — alqix' space`;
+          if (headingEl) headingEl.textContent = parsed.title;
+          if (dateEl) dateEl.textContent = parsed.date || '';
+          if (bodyEl) {
+            bodyEl.innerHTML = markdownToHtml(parsed.body);
+          }
+        } catch (err) {
+          document.title = "Error Loading Post — alqix' space";
+          if (headingEl) headingEl.textContent = 'LOAD ERROR';
+          if (bodyEl) {
+            bodyEl.innerHTML = `
+              <p class="text-[#ff5c6c]">
+                Could not load <code class="text-[#e2f2ee]">${esc(`${repoLabel}/${requestedFile}`)}</code> (${esc(err && err.message ? err.message : 'fetch error')}).
+              </p>
+            `;
+          }
         }
       }
 
-      await renderOtherEntries(manifestFiles, targetFile);
+      renderPostsArchiveView();
     }
 
     window.addEventListener('resize', initRain);
