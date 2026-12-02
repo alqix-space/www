@@ -628,7 +628,7 @@
               <svg class="w-8 h-8 text-[#ffd86b] shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
               </svg>
-              <a href="./post.html" class="hover:text-white hover:underline">BLOG</a>
+              <a href="blog" class="hover:text-white hover:underline">BLOG</a>
             </h2>
             <a
               href="https://alqix.com/rss.xml"
@@ -1741,7 +1741,7 @@
       const visiblePosts = getHomepageBlogPosts();
       blogEl.innerHTML = visiblePosts
         .map(p => {
-          const postUrl = `./post.html?post=${encodeURIComponent(p.id)}`;
+          const postUrl = `blog?post=${encodeURIComponent(p.id)}`;
           const dateLabel = p.date ? ` — ${esc(p.date)}` : '';
           const summaryHtml = p.summary
             ? `<div class="pl-3 pt-0.5 pb-1 text-[13.5px] leading-[1.22] text-[#8ba69f]">${esc(p.summary)}</div>`
@@ -1928,7 +1928,7 @@
     async function openPost(encodedId) {
       const id = decodeURIComponent(encodedId || '');
       if (id) {
-        window.location.href = `./post.html?post=${encodeURIComponent(id)}`;
+        window.location.href = `blog?post=${encodeURIComponent(id)}`;
       }
     }
 

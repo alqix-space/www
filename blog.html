@@ -436,7 +436,7 @@
         </a>
         <a
           id="reading-all-posts-btn"
-          href="./post.html"
+          href="blog"
           class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#070c0e] border border-[#2c413e] hover:border-[#48b89f] indie-link"
         >
           <span>All Posts</span>
@@ -919,8 +919,8 @@
       allPostsBtn.setAttribute(
         'href',
         selectedTagsList.length > 0
-          ? `./post.html?tags=${encodeURIComponent(selectedTagsList.join(','))}`
-          : './post.html'
+          ? `blog?tags=${encodeURIComponent(selectedTagsList.join(','))}`
+          : 'blog'
       );
     }
 
@@ -1032,7 +1032,7 @@
 
       listContainer.innerHTML = filteredPosts
         .map(post => {
-          const href = `./post.html?post=${encodeURIComponent(post.file)}${tagsQuerySuffix}`;
+          const href = `blog?post=${encodeURIComponent(post.file)}${tagsQuerySuffix}`;
           const isCurrent = currentOpenFile && post.file === currentOpenFile;
           const tagsHtml = post.tags && post.tags.length
             ? `
