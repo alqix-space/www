@@ -274,6 +274,53 @@
       color: #ffd86b;
     }
 
+    /* Framed pixel-art painting mounted on the room wall */
+    .wall-painting-frame {
+      position: relative;
+      padding: 6px;
+      background:
+        linear-gradient(145deg, #8f6434 0%, #593b1a 48%, #36220d 100%);
+      border: 1px solid #b8894c;
+      box-shadow:
+        inset 0 0 0 1px #241507,
+        0 8px 18px rgba(0, 0, 0, 0.85),
+        0 2px 5px rgba(0, 0, 0, 0.92);
+    }
+
+    .wall-painting-mat {
+      padding: 5px;
+      background: #e8dec8;
+      border: 1px solid #2b1a0c;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    .wall-painting-canvas {
+      display: block;
+      width: 148px;
+      height: 86px;
+      border: 1px solid #3c2918;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Open wall area to the left of the centered room layout */
+    .room-left-wall-decor {
+      display: none;
+      --wall-scroll-y: 0px;
+    }
+
+    @media (min-width: 1024px) {
+      .room-left-wall-decor {
+        display: block;
+        position: fixed;
+        left: clamp(16px, calc(50% - 540px), 180px);
+        top: clamp(128px, 23vh, 230px);
+        z-index: 8;
+        pointer-events: none;
+        transform: translate3d(0, var(--wall-scroll-y, 0px), 0);
+        will-change: transform;
+      }
+    }
+
     /* Realistic Dark Walnut Wooden Bookcase & Beveled Shelves */
     .bookcase-frame {
       position: relative;
@@ -333,8 +380,9 @@
       padding: 12px 10px 0 10px;
       display: flex;
       align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 2.5px;
+      flex-wrap: nowrap;
+      gap: 2px;
+      overflow: hidden;
       background:
         /* Warm overhead cabinet light falloff */
         radial-gradient(ellipse at 50% 0%, rgba(255, 206, 145, 0.13) 0%, rgba(0, 0, 0, 0) 68%),
@@ -1012,6 +1060,41 @@
       </div>
     </div>
 
+    <!-- Wall decor: framed night-sky & mountain landscape painting on the left wall -->
+    <div class="room-left-wall-decor">
+      <figure class="wall-painting-frame m-0" aria-label="Framed night landscape painting on the wall">
+        <div class="wall-painting-mat">
+          <svg viewBox="0 0 148 86" class="wall-painting-canvas" shape-rendering="crispEdges" role="img" aria-label="Pixel night sky and mountain painting">
+            <rect x="0" y="0" width="148" height="54" fill="#132238" />
+            <rect x="0" y="14" width="148" height="16" fill="#1c314d" />
+            <rect x="0" y="30" width="148" height="24" fill="#27415e" />
+            <!-- Stars -->
+            <rect x="14" y="9" width="2" height="2" fill="#fff2b2" />
+            <rect x="38" y="18" width="2" height="2" fill="#ffe89e" />
+            <rect x="64" y="8" width="2" height="2" fill="#fff2b2" />
+            <rect x="86" y="21" width="2" height="2" fill="#d9f5ee" />
+            <rect x="128" y="12" width="2" height="2" fill="#fff2b2" />
+            <!-- Crescent / full amber moon -->
+            <rect x="104" y="11" width="12" height="12" fill="#ffd86b" />
+            <rect x="106" y="9" width="8" height="2" fill="#ffd86b" />
+            <rect x="106" y="23" width="8" height="2" fill="#ffd86b" />
+            <rect x="102" y="13" width="2" height="8" fill="#ffd86b" />
+            <rect x="116" y="13" width="2" height="8" fill="#ffd86b" />
+            <!-- Distant mountains -->
+            <polygon points="0,54 28,28 58,54" fill="#1b2636" />
+            <polygon points="36,54 74,22 112,54" fill="#243247" />
+            <polygon points="88,54 122,30 148,54" fill="#182230" />
+            <!-- Foreground meadow & cabin silhouette -->
+            <rect x="0" y="54" width="148" height="32" fill="#162822" />
+            <rect x="0" y="54" width="148" height="5" fill="#233d33" />
+            <rect x="24" y="45" width="16" height="11" fill="#2c1b12" />
+            <polygon points="22,45 32,38 42,45" fill="#4a2818" />
+            <rect x="30" y="49" width="4" height="4" fill="#ffd86b" />
+          </svg>
+        </div>
+      </figure>
+    </div>
+
     <main class="flex-1 flex flex-col gap-3 min-w-0">
       <!-- Visualized Bookcase -->
       <div class="max-w-[660px] w-full mx-auto">
@@ -1333,7 +1416,6 @@
     }
 
     function buildEmptyBookshelfHtml(noticeHtml = '') {
-      const BOOKS_PER_SHELF = 12;
       const BASE_SHELF_FLOORS = 4;
       const shelves = Array.from({ length: BASE_SHELF_FLOORS }, (_, shelfIdx) => {
         const bookendHtml = shelfIdx === 0
@@ -1368,7 +1450,6 @@
     function renderVisualBookshelf(noticeHtml = '', isManifestError = false) {
       const container = document.getElementById('bookcase-container');
       const countBadge = document.getElementById('books-count-badge');
-      const repoLabel = `${BOOKSHELF_REPO.owner}/${BOOKSHELF_REPO.repo}`;
 
       if (countBadge) {
         if (isManifestError) {
@@ -1385,28 +1466,56 @@
         return;
       }
 
-      // Split books across shelves (up to 12 books per shelf row for clean readability)
-      const BOOKS_PER_SHELF = 12;
-      // Start with 4 shelf floors by default, and dynamically add more shelf floors
-      // if books exceed 4 * 12 = 48 books.
+      // Measure inner shelf width (accounting for 9px left/right frame borders and 10px stage padding)
+      const frameWidth = container && container.clientWidth > 0 ? container.clientWidth : 660;
+      const availableShelfWidth = Math.max(220, frameWidth - 18 - 20);
+      const SPINE_GAP = 2;
+      const BOOKEND_RESERVE = 24;
       const BASE_SHELF_FLOORS = 4;
-      const neededFloors = Math.ceil(shelfBooks.length / BOOKS_PER_SHELF);
-      const totalFloors = Math.max(BASE_SHELF_FLOORS, neededFloors);
+
+      // Pack books row-by-row according to each spine's actual width so shelves fill edge-to-edge
       const shelves = [];
-      for (let floorIdx = 0; floorIdx < totalFloors; floorIdx++) {
-        const start = floorIdx * BOOKS_PER_SHELF;
-        shelves.push(shelfBooks.slice(start, start + BOOKS_PER_SHELF));
+      let currentRow = [];
+      let currentWidth = 0;
+
+      shelfBooks.forEach((book, globalIdx) => {
+        const dims = getBookSpineDimensions(book, globalIdx);
+        const rowLimit = shelves.length === 0
+          ? availableShelfWidth - BOOKEND_RESERVE
+          : availableShelfWidth;
+        const neededWidth = currentRow.length === 0 ? dims.width : dims.width + SPINE_GAP;
+
+        if (currentRow.length > 0 && currentWidth + neededWidth > rowLimit) {
+          shelves.push(currentRow);
+          currentRow = [{ book, globalIdx, dims }];
+          currentWidth = dims.width;
+        } else {
+          currentRow.push({ book, globalIdx, dims });
+          currentWidth += neededWidth;
+        }
+      });
+
+      if (currentRow.length > 0) {
+        shelves.push(currentRow);
+      }
+
+      const lastPopulatedRowIdx = shelves.length - 1;
+
+      while (shelves.length < BASE_SHELF_FLOORS) {
+        shelves.push([]);
       }
 
       if (container) {
         container.innerHTML = `${noticeHtml ? `<div class="px-3 py-2 border-b border-[#452c1e] bg-[#120b07]/90 text-[13px] text-[#e5be8d]">${noticeHtml}</div>` : ''}` + shelves
-          .map((rowBooks, shelfIdx) => {
-            const spinesHtml = rowBooks
-              .map((book, bIdx) => {
-                const globalIdx = shelfIdx * BOOKS_PER_SHELF + bIdx;
-                const { width, height, theme, leanDeg } = getBookSpineDimensions(book, globalIdx);
+          .map((rowItems, shelfIdx) => {
+            const isFullRow = rowItems.length > 1 && shelfIdx < lastPopulatedRowIdx;
+            const flexStyle = isFullRow ? 'flex: 1 1 auto;' : 'flex: 0 0 auto;';
+
+            const spinesHtml = rowItems
+              .map(({ book, dims }) => {
+                const { width, height, theme, leanDeg } = dims;
                 if (book.id === pickedUpBookId) {
-                  return `<span aria-hidden="true" style="width: ${width}px; height: ${height}px;" class="book-slot-placeholder"></span>`;
+                  return `<span aria-hidden="true" style="${flexStyle} width: ${width}px; height: ${height}px;" class="book-slot-placeholder"></span>`;
                 }
                 const statusInfo = normalizeBookStatusBadge(book.status);
                 const customBg = /^#[0-9a-f]{3,8}$/i.test(book.color || '')
@@ -1422,7 +1531,7 @@
                     onmouseenter="previewBookOnHover('${esc(book.id)}')"
                     onfocus="previewBookOnHover('${esc(book.id)}')"
                     title="${esc(tooltip)}"
-                    style="width: ${width}px; height: ${height}px; ${customBg} color: ${theme.text}; transform: rotate(${leanDeg.toFixed(2)}deg);"
+                    style="${flexStyle} width: ${width}px; height: ${height}px; ${customBg} color: ${theme.text}; transform: rotate(${leanDeg.toFixed(2)}deg);"
                     class="book-spine ${isSelected}"
                   >
                     <span class="book-spine-band" style="background: ${theme.accent};"></span>
@@ -1435,7 +1544,7 @@
             // Add a small brass & amber lantern bookend on the first shelf
             const bookendHtml = shelfIdx === 0
               ? `
-                <div class="shelf-bookend" aria-hidden="true">
+                <div class="shelf-bookend" style="margin-left: 0; flex-shrink: 0;" aria-hidden="true">
                   <svg viewBox="0 0 28 44" class="w-4 h-7" shape-rendering="crispEdges">
                     <rect x="4" y="40" width="20" height="4" fill="#3a2518" />
                     <rect x="6" y="38" width="16" height="2" fill="#8f6b38" />
@@ -1860,7 +1969,20 @@
       if (e.key === 'Escape') closeBookModal();
     });
 
+    function syncLeftWallPaintingScroll() {
+      const decorEl = document.querySelector('.room-left-wall-decor');
+      if (!decorEl) return;
+      const scrollY = window.scrollY || window.pageYOffset || 0;
+      decorEl.style.setProperty('--wall-scroll-y', `${-scrollY}px`);
+    }
+
+    window.addEventListener('scroll', syncLeftWallPaintingScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      if (shelfBooks.length) renderVisualBookshelf();
+    }, { passive: true });
+
     window.addEventListener('DOMContentLoaded', () => {
+      syncLeftWallPaintingScroll();
       fetchBookshelfFromGitHub();
     });
   </script>
